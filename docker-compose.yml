@@ -1,0 +1,47 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DAEROOM_URL: ${DAEROOM_URL:-https://apiv1.daeroom.my.id}
+      DAEROOM_API_KEY: ${DAEROOM_API_KEY}
+      DAEROOM_READONLY_KEY: ${DAEROOM_READONLY_KEY}
+      DAEROOM_S3_URL: ${DAEROOM_S3_URL:-https://s3.daeroom.my.id}
+      DAEROOM_S3_BUCKET: ${DAEROOM_S3_BUCKET:-unpampride-assets}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-10080}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://127.0.0.1:8000}
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://127.0.0.1:8000}
+        NEXT_PUBLIC_S3_URL: ${NEXT_PUBLIC_S3_URL:-https://s3.daeroom.my.id}
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://127.0.0.1:8000}
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://127.0.0.1:8000}
+      NEXT_PUBLIC_S3_URL: ${NEXT_PUBLIC_S3_URL:-https://s3.daeroom.my.id}
+      DAEROOM_URL: ${DAEROOM_URL:-https://apiv1.daeroom.my.id}
+      DAEROOM_API_KEY: ${DAEROOM_API_KEY}
+      DAEROOM_READONLY_KEY: ${DAEROOM_READONLY_KEY}
+      DAEROOM_S3_BUCKET: ${DAEROOM_S3_BUCKET:-unpampride-assets}
+    depends_on:
+      - backend
