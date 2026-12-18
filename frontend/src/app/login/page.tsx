@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,6 +17,7 @@ import {
   User,
   Users,
 } from "lucide-react";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { UnpamPrideLogo } from "@/components/brand/UnpamPrideLogo";
 import { PrideMascot } from "@/components/brand/PrideMascot";
 import { Badge } from "@/components/ui/Badge";
@@ -106,6 +107,27 @@ export default function LoginPage() {
       setSubmitting(false);
     }
   };
+
+  const handleGoogleIdToken = useCallback(
+    async (idToken: string) => {
+      setError(null);
+      setDemoLoading("google");
+      try {
+        const auth = await api.googleLogin({ id_token: idToken });
+        finishAuth(auth);
+      } catch (err) {
+        setError(
+          err instanceof ApiError
+            ? err.detail
+            : "Gagal memverifikasi akun Google. Pastikan backend aktif."
+        );
+      } finally {
+        setDemoLoading(null);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
 
   const handleGoogleLogin = async () => {
     setError(null);
@@ -312,37 +334,14 @@ export default function LoginPage() {
               </button>
             </div>
 
-            {/* Google Primary Login */}
-            <button
-              type="button"
-              disabled={submitting || demoLoading !== null}
-              onClick={handleGoogleLogin}
-              className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-[#F5F8FF] text-sm font-bold text-[#0A192F] transition-colors shadow-2xs cursor-pointer disabled:opacity-60"
-            >
-              {demoLoading === "google" ? (
-                <Loader2 size={18} className="animate-spin text-[#1E40AF]" />
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-                  />
-                </svg>
-              )}
-              <span>Lanjutkan dengan Google</span>
-            </button>
+            {/* Google Primary Login (Official GIS with real id_token verification) */}
+            <GoogleSignInButton
+              onIdToken={handleGoogleIdToken}
+              onError={(msg) => setError(msg)}
+              onFallbackClick={handleGoogleLogin}
+              loading={demoLoading === "google"}
+              disabled={submitting || (demoLoading !== null && demoLoading !== "google")}
+            />
 
             <div className="relative my-5 flex items-center">
               <div className="flex-1 border-t border-slate-200" />
