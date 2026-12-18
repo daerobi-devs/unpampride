@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Briefcase,
@@ -17,7 +18,6 @@ import {
   Users,
 } from "lucide-react";
 import { UnpamPrideLogo } from "@/components/brand/UnpamPrideLogo";
-import { PrideMascot } from "@/components/brand/PrideMascot";
 import { AvatarPicker } from "@/components/ui/AvatarPicker";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -36,10 +36,18 @@ import {
   type UnpamCatalog,
 } from "@/lib/types";
 
+const STEPS = [
+  { id: 1, title: "Identitas", subtitle: "Data akademik & kampus UNPAM", icon: GraduationCap },
+  { id: 2, title: "Karakter", subtitle: "Pilih avatar yang mewakili kamu", icon: Sparkles },
+  { id: 3, title: "Topik & Mode", subtitle: "Apa yang sedang kamu cari atau kuasai", icon: BookOpen },
+  { id: 4, title: "Minat & Opsional", subtitle: "Hobi, bio, dan jadwal luang", icon: CalendarClock },
+] as const;
+
 export default function OnboardingPage() {
   const router = useRouter();
   const { user, loading: authLoading, isAuthenticated, refreshUser } = useAuth();
 
+  const [step, setStep] = useState<number>(1);
   const [catalog, setCatalog] = useState<UnpamCatalog | null>(null);
   const [catalogLoading, setCatalogLoading] = useState(true);
 
@@ -57,10 +65,8 @@ export default function OnboardingPage() {
   const [activeModes, setActiveModes] = useState<CollaborationMode[]>(["study", "project"]);
   const [seekingTopicIds, setSeekingTopicIds] = useState<string[]>([]);
   const [offeringTopicIds, setOfferingTopicIds] = useState<string[]>([]);
-  const [slots, setSlots] = useState<AvailabilitySlot[]>([
-    { day_of_week: "selasa", time_block: "malam", mode_pref: "online" },
-    { day_of_week: "sabtu", time_block: "siang", mode_pref: "hybrid" },
-  ]);
+  const [showSlotEditor, setShowSlotEditor] = useState(false);
+  const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
 
   const [topicSearch, setTopicSearch] = useState("");
   const [topicTab, setTopicTab] = useState<"seeking" | "offering">("seeking");
@@ -104,7 +110,6 @@ export default function OnboardingPage() {
     };
   }, []);
 
-  // Pre-fill existing user profile data when available
   useEffect(() => {
     if (!user) return;
     if (user.full_name) setFullName(user.full_name);
@@ -112,10 +117,7 @@ export default function OnboardingPage() {
     if (user.semester) setSemester(user.semester);
     if (user.campus) setCampus(user.campus);
     if (user.class_type) {
-      const normalized = user.class_type
-        .replace(/^Reguler\s+/i, "Reg ")
-        .trim();
-      setClassType(normalized);
+      setClassType(user.class_type.replace(/^Reguler\s+/i, "Reg ").trim());
     }
     if (user.bio) setBio(user.bio);
     setAvatarPath(
@@ -131,18 +133,15 @@ export default function OnboardingPage() {
     if (user.major_id) setMajorId(String(user.major_id));
     if (user.topics && user.topics.length > 0) {
       setSeekingTopicIds(
-        user.topics
-          .filter((t) => t.relation_type === "seeking")
-          .map((t) => String(t.topic_id))
+        user.topics.filter((t) => t.relation_type === "seeking").map((t) => String(t.topic_id))
       );
       setOfferingTopicIds(
-        user.topics
-          .filter((t) => t.relation_type === "offering")
-          .map((t) => String(t.topic_id))
+        user.topics.filter((t) => t.relation_type === "offering").map((t) => String(t.topic_id))
       );
     }
     if (user.availability_slots && user.availability_slots.length > 0) {
       setSlots(user.availability_slots);
+      setShowSlotEditor(true);
     }
   }, [user]);
 
@@ -195,32 +194,41 @@ export default function OnboardingPage() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateStep = (targetStep: number): boolean => {
     setError(null);
-
-    if (fullName.trim().length < 2) {
-      setError("Nama lengkap wajib diisi minimal 2 karakter.");
-      return;
+    if (targetStep === 1) {
+      if (fullName.trim().length < 2) {
+        setError("Nama lengkap wajib diisi minimal 2 karakter.");
+        return false;
+      }
+      const cleanNim = nim.trim();
+      if (cleanNim && !/^\d{8,16}$/.test(cleanNim)) {
+        setError("Format NIM UNPAM harus 8–16 digit angka.");
+        return false;
+      }
+      if (!majorId) {
+        setError("Pilih Fakultas dan Program Studi terlebih dahulu.");
+        return false;
+      }
     }
+    if (targetStep === 3) {
+      if (seekingTopicIds.length === 0 && offeringTopicIds.length === 0) {
+        setError("Pilih minimal 1 topik yang ingin dipelajari atau dikuasai.");
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const handleNext = () => {
+    if (!validateStep(step)) return;
+    setStep((s) => Math.min(STEPS.length, s + 1));
+  };
+
+  const handleSubmit = async () => {
+    if (!validateStep(1) || !validateStep(3)) return;
+
     const cleanNim = nim.trim();
-    if (cleanNim && !/^\d{8,16}$/.test(cleanNim)) {
-      setError("Format NIM UNPAM harus berupa 8-16 digit angka (contoh: 221011400123).");
-      return;
-    }
-    if (!majorId) {
-      setError("Pilih Fakultas dan Program Studi terlebih dahulu.");
-      return;
-    }
-    if (seekingTopicIds.length === 0 && offeringTopicIds.length === 0) {
-      setError("Pilih minimal 1 topik yang sedang dicari atau skill yang kamu kuasai.");
-      return;
-    }
-    if (slots.length === 0) {
-      setError("Pilih minimal 1 slot waktu luang agar algoritma bisa mencocokkan jadwalmu.");
-      return;
-    }
-
     const parsedMajorId = Number.isNaN(Number(majorId)) ? majorId : Number(majorId);
     const topicsPayload = [
       ...seekingTopicIds.map((tid) => ({
@@ -236,6 +244,7 @@ export default function OnboardingPage() {
     ];
 
     setSubmitting(true);
+    setError(null);
     try {
       await api.updateOnboarding({
         full_name: fullName.trim(),
@@ -249,19 +258,22 @@ export default function OnboardingPage() {
         hobbies,
         active_modes: activeModes,
         topics: topicsPayload,
-        availability_slots: slots.map((s) => ({
-          day_of_week: s.day_of_week,
-          time_block: s.time_block,
-          mode_pref: s.mode_pref,
-        })),
+        availability_slots:
+          slots.length > 0
+            ? slots.map((s) => ({
+                day_of_week: s.day_of_week,
+                time_block: s.time_block,
+                mode_pref: s.mode_pref,
+              }))
+            : undefined,
       });
       await refreshUser();
-      router.push("/discover");
+      router.push("/profile");
     } catch (err) {
       setError(
         err instanceof ApiError
           ? err.detail
-          : "Gagal menyimpan profil onboarding. Coba lagi sebentar."
+          : "Gagal menyimpan profil. Silakan coba lagi sebentar."
       );
     } finally {
       setSubmitting(false);
@@ -270,92 +282,103 @@ export default function OnboardingPage() {
 
   if (authLoading || catalogLoading) {
     return (
-      <div className="min-h-screen bg-[#F5F8FF] flex flex-col items-center justify-center gap-3 p-6">
+      <div className="min-h-[100dvh] bg-[#F5F8FF] flex flex-col items-center justify-center gap-3 p-6">
         <Loader2 size={28} className="animate-spin text-[#1E40AF]" />
         <p className="text-sm font-semibold text-[#0A192F]">
-          Menyiapkan data 10 fakultas & 25+ prodi UNPAM...
+          Menyiapkan data fakultas & prodi UNPAM...
         </p>
       </div>
     );
   }
 
+  const currentMeta = STEPS[step - 1];
+  const progressPct = Math.round((step / STEPS.length) * 100);
+
   return (
-    <div className="min-h-screen bg-[#F5F8FF] py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Top Bar */}
-        <div className="flex items-center justify-between gap-4">
+    <div className="min-h-[100dvh] bg-[#F5F8FF] flex flex-col justify-between py-5 px-3.5 sm:px-6">
+      <div className="w-full max-w-2xl mx-auto space-y-4">
+        {/* Clean Top Bar (No yellow pill badge) */}
+        <div className="flex items-center justify-between gap-3">
           <UnpamPrideLogo variant="light" size="md" />
-          <Badge variant="gold" size="md">
-            <Sparkles size={13} />
-            <span>Onboarding 15 Detik</span>
-          </Badge>
+          <span className="text-xs font-extrabold text-[#1E40AF]">
+            Langkah {step} / {STEPS.length}
+          </span>
         </div>
 
-        {/* Welcome Header Banner */}
-        <div className="bg-[#1E40AF] text-white rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row items-center gap-6 shadow-[0_14px_34px_rgba(30,64,175,0.22)]">
-          <PrideMascot size="sm" mood="study" className="shrink-0" />
-          <div className="text-center sm:text-left">
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              Kenalkan dirimu ke ekosistem UNPAM PRIDE
-            </h1>
-            <p className="text-sm text-blue-100/90 mt-1.5 leading-relaxed">
-              Pilih fakultas, prodi, topik belajar, dan jam luangmu. Algoritma kami akan langsung
-              menghitung kecocokan dengan partner belajar, Study Pod, dan tim lomba terbaik.
-            </p>
+        {/* Crisp Step Progress Bar */}
+        <div className="space-y-2">
+          <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[#1E40AF] transition-all duration-300"
+              style={{ width: `${progressPct}%` }}
+            />
           </div>
-        </div>
-
-        {error && (
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold flex items-start gap-2.5">
-            <AlertCircle size={18} className="shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Section 1: Identitas Akademik UNPAM */}
-          <Card padding="lg">
-            <div className="flex items-center gap-2.5 mb-5">
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#1E40AF] flex items-center justify-center">
-                <GraduationCap size={19} />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-[#0A192F]">
-                  1. Identitas Akademik UNPAM
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Mencakup seluruh {catalog?.faculties.length ?? 10} fakultas dan{" "}
-                  {catalog?.majors.length ?? 25}+ program studi resmi Universitas Pamulang
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="ob-name"
-                  className="block text-xs font-bold text-[#0A192F] mb-1.5"
+          <div className="grid grid-cols-4 gap-1">
+            {STEPS.map((s) => {
+              const done = s.id < step;
+              const active = s.id === step;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    if (s.id < step) {
+                      setError(null);
+                      setStep(s.id);
+                    }
+                  }}
+                  className={`text-[10px] sm:text-xs font-bold text-center truncate py-1 rounded-lg transition-colors ${
+                    active
+                      ? "text-[#1E40AF] bg-blue-50"
+                      : done
+                      ? "text-emerald-700 cursor-pointer hover:bg-emerald-50"
+                      : "text-slate-400 cursor-default"
+                  }`}
                 >
+                  {s.title}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Wizard Card */}
+        <Card padding="lg" className="space-y-5 shadow-[0_12px_32px_rgba(10,25,47,0.06)]">
+          <div className="border-b border-slate-100 pb-3">
+            <h1 className="text-lg sm:text-xl font-extrabold text-[#0A192F] tracking-tight">
+              {currentMeta.title}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{currentMeta.subtitle}</p>
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2">
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {/* STEP 1: Identitas Akademik */}
+          {step === 1 && (
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="ob-name" className="block text-xs font-bold text-[#0A192F] mb-1">
                   Nama Lengkap
                 </label>
                 <input
                   id="ob-name"
                   type="text"
-                  required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Nama sesuai KTM"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/40 text-sm text-[#0A192F] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-base sm:text-sm text-[#0A192F] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2.5">
                 <div className="col-span-2">
-                  <label
-                    htmlFor="ob-nim"
-                    className="block text-xs font-bold text-[#0A192F] mb-1.5"
-                  >
-                    NIM UNPAM
+                  <label htmlFor="ob-nim" className="block text-xs font-bold text-[#0A192F] mb-1">
+                    NIM UNPAM <span className="text-slate-400 font-normal">(opsional)</span>
                   </label>
                   <input
                     id="ob-nim"
@@ -364,13 +387,13 @@ export default function OnboardingPage() {
                     value={nim}
                     onChange={(e) => setNim(e.target.value.replace(/\D/g, ""))}
                     placeholder="221011400123"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/40 text-sm text-[#0A192F] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-base sm:text-sm text-[#0A192F] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="ob-semester"
-                    className="block text-xs font-bold text-[#0A192F] mb-1.5"
+                    className="block text-xs font-bold text-[#0A192F] mb-1"
                   >
                     Semester
                   </label>
@@ -378,7 +401,7 @@ export default function OnboardingPage() {
                     id="ob-semester"
                     value={semester}
                     onChange={(e) => setSemester(Number(e.target.value))}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/40 text-sm text-[#0A192F] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                    className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-sm text-[#0A192F]"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((s) => (
                       <option key={s} value={s}>
@@ -389,415 +412,354 @@ export default function OnboardingPage() {
                 </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="ob-faculty"
-                  className="block text-xs font-bold text-[#0A192F] mb-1.5"
-                >
-                  Fakultas
-                </label>
-                <select
-                  id="ob-faculty"
-                  value={facultyId}
-                  onChange={(e) => handleFacultyChange(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/40 text-sm text-[#0A192F] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
-                >
-                  {catalog?.faculties.map((f) => (
-                    <option key={String(f.id)} value={String(f.id)}>
-                      {f.code} — {f.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ob-major"
-                  className="block text-xs font-bold text-[#0A192F] mb-1.5"
-                >
-                  Program Studi
-                </label>
-                <select
-                  id="ob-major"
-                  value={majorId}
-                  onChange={(e) => setMajorId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/40 text-sm text-[#0A192F] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
-                >
-                  {filteredMajors.map((m) => (
-                    <option key={String(m.id)} value={String(m.id)}>
-                      {m.degree ? `${m.degree} ` : ""}
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Campus & Class */}
-            <div className="mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label className="block text-xs font-bold text-[#0A192F] mb-2">
-                  Lokasi Kampus Utama
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {CAMPUS_OPTIONS.map((c) => {
-                    const selected = campus === c;
-                    return (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setCampus(c)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                          selected
-                            ? "bg-[#1E40AF] text-white border-[#1E40AF] shadow-xs"
-                            : "bg-white text-slate-600 border-slate-200 hover:border-[#1E40AF]/50"
-                        }`}
-                      >
-                        <Building2 size={13} />
-                        <span>{c}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#0A192F] mb-2">
-                  Pola Kelas UNPAM
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {CLASS_TYPE_OPTIONS.map((opt) => {
-                    const selected = classType === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => setClassType(opt.value)}
-                        className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
-                          selected
-                            ? "bg-[#1E40AF]/8 border-[#1E40AF] text-[#1E40AF]"
-                            : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
-                        }`}
-                      >
-                        <div className="text-xs font-extrabold">{opt.value}</div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 leading-tight">
-                          {opt.label}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-            <div className="mt-5 pt-5 border-t border-slate-100">
-              <p className="text-xs font-bold text-[#0A192F] mb-2">
-                Pilih Karakter Avatar Kamu
-              </p>
-              <AvatarPicker value={avatarPath} onChange={setAvatarPath} compact />
-            </div>
-          </Card>
-
-          {/* Section 2: Mode Kolaborasi Aktif */}
-          <Card padding="lg">
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                <Users size={19} />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-[#0A192F]">
-                  2. Mode Kolaborasi yang Kamu Cari
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Pilih satu atau lebih mode dalam 1 profil terpadu
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {COLLABORATION_MODES.map((m) => {
-                const active = activeModes.includes(m.id);
-                const Icon =
-                  m.id === "study" ? BookOpen : m.id === "project" ? Briefcase : Users;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => toggleMode(m.id)}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative ${
-                      active
-                        ? "bg-[#1E40AF]/6 border-[#1E40AF] ring-1 ring-[#1E40AF]/20"
-                        : "bg-white border-slate-200 hover:border-slate-300"
-                    }`}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="ob-faculty"
+                    className="block text-xs font-bold text-[#0A192F] mb-1"
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                          active
-                            ? "bg-[#1E40AF] text-white"
-                            : "bg-[#F5F8FF] text-slate-500"
-                        }`}
-                      >
-                        <Icon size={16} />
-                      </div>
-                      {active && (
-                        <span className="w-5 h-5 rounded-full bg-[#1E40AF] text-white flex items-center justify-center">
-                          <Check size={12} strokeWidth={3} />
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-sm font-bold text-[#0A192F]">{m.label}</div>
-                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      {m.description}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
-
-          {/* Section 3: Topik Dicari & Skill Dikuasai */}
-          <Card padding="lg">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#92610A] flex items-center justify-center">
-                  <BookOpen size={19} />
+                    Fakultas
+                  </label>
+                  <select
+                    id="ob-faculty"
+                    value={facultyId}
+                    onChange={(e) => handleFacultyChange(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-sm text-[#0A192F]"
+                  >
+                    {catalog?.faculties.map((f) => (
+                      <option key={String(f.id)} value={String(f.id)}>
+                        {f.code} — {f.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#0A192F]">
-                    3. Topik Belajar & Skill
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Dipakai mesin Cosine Similarity untuk mencari partner sefrekuensi atau saling
-                    melengkapi
-                  </p>
+                  <label htmlFor="ob-major" className="block text-xs font-bold text-[#0A192F] mb-1">
+                    Program Studi
+                  </label>
+                  <select
+                    id="ob-major"
+                    value={majorId}
+                    onChange={(e) => setMajorId(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-sm text-[#0A192F]"
+                  >
+                    {filteredMajors.map((m) => (
+                      <option key={String(m.id)} value={String(m.id)}>
+                        {m.degree ? `${m.degree} ` : ""}
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Badge variant="sky" size="md">
-                  Dicari: {seekingTopicIds.length}
-                </Badge>
-                <Badge variant="mint" size="md">
-                  Dikuasai: {offeringTopicIds.length}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4">
-              <div className="inline-flex p-1 rounded-xl bg-[#F5F8FF] border border-slate-200/80">
-                <button
-                  type="button"
-                  onClick={() => setTopicTab("seeking")}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    topicTab === "seeking"
-                      ? "bg-[#1E40AF] text-white shadow-xs"
-                      : "text-slate-600 hover:text-[#0A192F]"
-                  }`}
-                >
-                  Ingin Dipelajari / Dicari ({seekingTopicIds.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTopicTab("offering")}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    topicTab === "offering"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-600 hover:text-[#0A192F]"
-                  }`}
-                >
-                  Skill yang Dikuasai ({offeringTopicIds.length})
-                </button>
-              </div>
-
-              <div className="relative flex-1 sm:max-w-xs">
-                <Search
-                  size={15}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-                <input
-                  type="search"
-                  value={topicSearch}
-                  onChange={(e) => setTopicSearch(e.target.value)}
-                  placeholder="Cari topik (mis. Statistika, Web, Hukum)..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-xs text-[#0A192F] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto p-1">
-              {filteredTopics.map((topic) => {
-                const idStr = String(topic.id);
-                const selected =
-                  topicTab === "seeking"
-                    ? seekingTopicIds.includes(idStr)
-                    : offeringTopicIds.includes(idStr);
-                return (
-                  <button
-                    key={idStr}
-                    type="button"
-                    onClick={() => toggleTopic(idStr, topicTab)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
-                      selected
-                        ? topicTab === "seeking"
+              <div>
+                <label className="block text-xs font-bold text-[#0A192F] mb-1.5">
+                  Lokasi Kampus
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {CAMPUS_OPTIONS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCampus(c)}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        campus === c
                           ? "bg-[#1E40AF] text-white border-[#1E40AF]"
-                          : "bg-emerald-600 text-white border-emerald-600"
-                        : "bg-white text-slate-700 border-slate-200 hover:border-[#1E40AF]/50 hover:bg-[#F5F8FF]"
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-[#F5F8FF]"
+                      }`}
+                    >
+                      <Building2 size={12} />
+                      <span>{c}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#0A192F] mb-1.5">Pola Kelas</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {CLASS_TYPE_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setClassType(opt.value)}
+                      className={`p-2 rounded-xl text-left border transition-all cursor-pointer ${
+                        classType === opt.value
+                          ? "bg-[#1E40AF]/8 border-[#1E40AF] text-[#1E40AF]"
+                          : "bg-white border-slate-200 text-slate-600"
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">{opt.value}</div>
+                      <div className="text-[10px] text-slate-500 leading-tight truncate">
+                        {opt.label}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2: Pilih Karakter Avatar (1x saja!) */}
+          {step === 2 && <AvatarPicker value={avatarPath} onChange={setAvatarPath} />}
+
+          {/* STEP 3: Mode & Topik */}
+          {step === 3 && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-2">
+                {COLLABORATION_MODES.map((m) => {
+                  const active = activeModes.includes(m.id);
+                  const Icon =
+                    m.id === "study" ? BookOpen : m.id === "project" ? Briefcase : Users;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => toggleMode(m.id)}
+                      className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-1 ${
+                        active
+                          ? "bg-[#1E40AF]/8 border-[#1E40AF] text-[#1E40AF]"
+                          : "bg-white border-slate-200 text-slate-600"
+                      }`}
+                    >
+                      <Icon size={16} />
+                      <span className="text-[11px] font-extrabold leading-tight">{m.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="inline-flex p-1 rounded-xl bg-[#F5F8FF] border border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => setTopicTab("seeking")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                      topicTab === "seeking" ? "bg-[#1E40AF] text-white" : "text-slate-600"
                     }`}
                   >
-                    {selected && <Check size={12} strokeWidth={3} />}
-                    <span>{topic.name}</span>
+                    Dicari ({seekingTopicIds.length})
                   </button>
-                );
-              })}
-              {filteredTopics.length === 0 && (
-                <p className="text-xs text-slate-400 py-4">
-                  Topik tidak ditemukan untuk kata kunci tersebut.
-                </p>
-              )}
-            </div>
-          </Card>
-
-          {/* Section 4: Slot Waktu Luang & Bio Singkat */}
-          <Card padding="lg">
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-                <CalendarClock size={19} />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-[#0A192F]">
-                  4. Slot Waktu Luang & Bio Singkat
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Bantu mahasiswa kelas Reg A, B (malam), maupun C (akhir pekan) ketemu di jam yang
-                  pas
-                </p>
-              </div>
-            </div>
-
-            <SlotPicker value={slots} onChange={setSlots} />
-
-            <div className="mt-5">
-              <label htmlFor="ob-bio" className="block text-xs font-bold text-[#0A192F] mb-1.5">
-                Bio Singkat (Opsional)
-              </label>
-              <textarea
-                id="ob-bio"
-                rows={2}
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                placeholder="Contoh: Lagi fokus skripsi & cari teman diskusi Statistika atau tim lomba UI/UX."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/40 text-sm text-[#0A192F] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
-              />
-            </div>
-            <div className="mt-5 pt-5 border-t border-slate-100 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-xs font-bold text-[#0A192F]">Hobi & Minat Santai (Opsional)</p>
-                  <p className="text-[11px] text-slate-500">Pilih maks 6 hobi biar makin nyambung di Campus Connect.</p>
+                  <button
+                    type="button"
+                    onClick={() => setTopicTab("offering")}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                      topicTab === "offering" ? "bg-emerald-600 text-white" : "text-slate-600"
+                    }`}
+                  >
+                    Dikuasai ({offeringTopicIds.length})
+                  </button>
                 </div>
-                <Badge variant={hobbies.length >= 6 ? "amber" : "sky"} size="sm">
-                  {hobbies.length}/6
-                </Badge>
+
+                <div className="relative flex-1 sm:max-w-[200px]">
+                  <Search
+                    size={14}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    type="search"
+                    value={topicSearch}
+                    onChange={(e) => setTopicSearch(e.target.value)}
+                    placeholder="Cari topik..."
+                    className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-xs text-[#0A192F]"
+                  />
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                {HOBBY_CATEGORIES.map((cat) => {
-                  const active = hobbyCategory === cat;
+
+              <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto p-1">
+                {filteredTopics.map((topic) => {
+                  const idStr = String(topic.id);
+                  const selected =
+                    topicTab === "seeking"
+                      ? seekingTopicIds.includes(idStr)
+                      : offeringTopicIds.includes(idStr);
                   return (
+                    <button
+                      key={idStr}
+                      type="button"
+                      onClick={() => toggleTopic(idStr, topicTab)}
+                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                        selected
+                          ? topicTab === "seeking"
+                            ? "bg-[#1E40AF] text-white border-[#1E40AF]"
+                            : "bg-emerald-600 text-white border-emerald-600"
+                          : "bg-white text-slate-700 border-slate-200 hover:bg-[#F5F8FF]"
+                      }`}
+                    >
+                      {selected && <Check size={11} strokeWidth={3} />}
+                      <span>{topic.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4: Minat / Hobi + Bio + Jadwal (Semua Opsional) */}
+          {step === 4 && (
+            <div className="space-y-4">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#0A192F]">
+                    Hobi &amp; Minat <span className="text-slate-400 font-normal">(opsional)</span>
+                  </span>
+                  <Badge variant={hobbies.length >= 6 ? "amber" : "sky"} size="sm">
+                    {hobbies.length}/6
+                  </Badge>
+                </div>
+
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {HOBBY_CATEGORIES.map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => setHobbyCategory(cat)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border whitespace-nowrap cursor-pointer ${
-                        active
+                        hobbyCategory === cat
                           ? "bg-[#1E40AF] text-white border-[#1E40AF]"
-                          : "bg-white text-slate-600 border-slate-200 hover:bg-[#F5F8FF]"
+                          : "bg-white text-slate-600 border-slate-200"
                       }`}
                     >
                       {cat}
                     </button>
-                  );
-                })}
-              </div>
-              {hobbies.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {hobbies.map((slug) => (
-                    <button
-                      key={`ob-h-${slug}`}
-                      type="button"
-                      onClick={() => setHobbies((prev) => prev.filter((h) => h !== slug))}
-                      className="cursor-pointer"
-                    >
-                      <HobbyBadge hobby={slug} size="sm" highlighted />
-                    </button>
                   ))}
                 </div>
-              )}
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 max-h-48 overflow-y-auto pr-1">
-                {HOBBY_CATALOG.filter(
-                  (item) => hobbyCategory === "Semua" || item.category === hobbyCategory
-                ).map((item) => {
-                  const selected = hobbies.includes(item.slug);
-                  const disabled = !selected && hobbies.length >= 6;
-                  return (
-                    <button
-                      key={`ob-${item.slug}`}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() =>
-                        setHobbies((prev) =>
-                          prev.includes(item.slug)
-                            ? prev.filter((h) => h !== item.slug)
-                            : prev.length < 6
-                            ? [...prev, item.slug]
-                            : prev
-                        )
-                      }
-                      className={`flex flex-col items-center gap-0.5 p-1.5 rounded-xl border text-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                        selected
-                          ? "bg-[#FFFBEB] border-[#FFB800] ring-1 ring-[#FFB800]/40"
-                          : "bg-white border-slate-200/80 hover:bg-[#F5F8FF]"
-                      }`}
-                    >
-                      <img
-                        src={item.icon}
-                        alt={item.label}
-                        width={28}
-                        height={28}
-                        className="w-7 h-7 object-contain select-none"
-                        loading="lazy"
-                      />
-                      <span className="text-[9px] font-bold text-[#0A192F] leading-tight line-clamp-1">
-                        {item.label}
-                      </span>
-                    </button>
-                  );
-                })}
+
+                {hobbies.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {hobbies.map((slug) => (
+                      <button
+                        key={`ob-h-${slug}`}
+                        type="button"
+                        onClick={() => setHobbies((prev) => prev.filter((h) => h !== slug))}
+                        className="cursor-pointer"
+                      >
+                        <HobbyBadge hobby={slug} size="sm" highlighted />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-44 overflow-y-auto pr-1">
+                  {HOBBY_CATALOG.filter(
+                    (item) => hobbyCategory === "Semua" || item.category === hobbyCategory
+                  ).map((item) => {
+                    const selected = hobbies.includes(item.slug);
+                    const disabled = !selected && hobbies.length >= 6;
+                    return (
+                      <button
+                        key={`ob-${item.slug}`}
+                        type="button"
+                        disabled={disabled}
+                        onClick={() =>
+                          setHobbies((prev) =>
+                            prev.includes(item.slug)
+                              ? prev.filter((h) => h !== item.slug)
+                              : prev.length < 6
+                              ? [...prev, item.slug]
+                              : prev
+                          )
+                        }
+                        className={`flex flex-col items-center gap-0.5 p-1.5 rounded-xl border text-center cursor-pointer disabled:opacity-40 ${
+                          selected
+                            ? "bg-[#FFFBEB] border-[#FFB800] ring-1 ring-[#FFB800]/40"
+                            : "bg-white border-slate-200/80 hover:bg-[#F5F8FF]"
+                        }`}
+                      >
+                        <img
+                          src={item.icon}
+                          alt={item.label}
+                          width={28}
+                          height={28}
+                          className="w-7 h-7 object-contain select-none"
+                          loading="lazy"
+                        />
+                        <span className="text-[9px] font-bold text-[#0A192F] leading-tight line-clamp-1">
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="ob-bio" className="block text-xs font-bold text-[#0A192F] mb-1">
+                  Bio Singkat <span className="text-slate-400 font-normal">(opsional)</span>
+                </label>
+                <textarea
+                  id="ob-bio"
+                  rows={2}
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  placeholder="Contoh: Lagi fokus skripsi & cari teman diskusi."
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-base sm:text-sm text-[#0A192F]"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowSlotEditor((v) => !v)}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] border border-blue-100 text-xs font-bold text-[#1E40AF] cursor-pointer"
+                >
+                  <span>
+                    Waktu Luang (Opsional) {slots.length > 0 ? `• ${slots.length} dipilih` : ""}
+                  </span>
+                  <span>{showSlotEditor ? "Tutup" : "Atur Sekarang"}</span>
+                </button>
+                {showSlotEditor && <SlotPicker value={slots} onChange={setSlots} />}
               </div>
             </div>
-          </Card>
+          )}
 
-          {/* Sticky Action Footer */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
-            <div className="text-xs text-slate-500">
-              Kamu selalu bisa memperbarui profil, slot jadwal, dan verifikasi KTM kapan saja di
-              halaman <strong>Profile & Verification</strong>.
-            </div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#1E40AF] hover:bg-[#2563EB] text-white text-sm font-bold shadow-[0_8px_22px_rgba(30,64,175,0.28)] transition-all cursor-pointer disabled:opacity-60 shrink-0"
-            >
-              {submitting ? (
-                <Loader2 size={17} className="animate-spin" />
-              ) : (
-                <>
-                  <span>Simpan & Mulai Discover</span>
-                  <ArrowRight size={16} />
-                </>
-              )}
-            </button>
+          {/* Clean Wizard Action Footer */}
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            {step > 1 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setStep((s) => Math.max(1, s - 1));
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+              >
+                <ArrowLeft size={14} />
+                <span>Kembali</span>
+              </button>
+            ) : (
+              <span />
+            )}
+
+            {step < STEPS.length ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#2563EB] text-white text-xs font-bold shadow-[0_6px_18px_rgba(30,64,175,0.22)] cursor-pointer"
+              >
+                <span>Lanjut</span>
+                <ArrowRight size={14} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleSubmit}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#2563EB] text-white text-xs font-bold shadow-[0_6px_18px_rgba(30,64,175,0.22)] cursor-pointer disabled:opacity-60"
+              >
+                {submitting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <>
+                    <span>Selesai &amp; Lihat Profil</span>
+                    <ArrowRight size={14} />
+                  </>
+                )}
+              </button>
+            )}
           </div>
-        </form>
+        </Card>
       </div>
     </div>
   );
