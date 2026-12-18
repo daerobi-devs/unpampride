@@ -185,47 +185,13 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Bottom User Card & Logout */}
+      {/* Bottom Logout (User profile already shown in top-right header) */}
       <div className="p-3 border-t border-white/12 bg-[#173594]/60">
-        {user && (
-          <div
-            className={`flex items-center gap-2.5 p-2 rounded-xl bg-white/8 ${
-              collapsed ? "justify-center" : ""
-            }`}
-          >
-            <div className="relative w-9 h-9 rounded-full bg-white text-[#1E40AF] font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs">
-              {getInitials(user.full_name)}
-              {user.is_verified && (
-                <span
-                  title="Verified UNPAM"
-                  className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#FFB800] text-[#0A192F] flex items-center justify-center ring-2 ring-[#1E40AF]"
-                >
-                  <ShieldCheck size={10} strokeWidth={2.8} />
-                </span>
-              )}
-            </div>
-            {!collapsed && (
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-white truncate">
-                  {user.full_name}
-                </div>
-                <div className="text-[11px] text-blue-200/90 truncate">
-                  {user.faculty_code
-                    ? `${user.faculty_code} · ${user.campus || "UNPAM"}`
-                    : user.role === "mitra_admin"
-                      ? "Mitra Admin UNPAM"
-                      : "Mahasiswa UNPAM"}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
         <button
           type="button"
           onClick={onLogout}
           title="Keluar"
-          className={`mt-2 w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-blue-100 hover:bg-white/12 hover:text-white transition-colors cursor-pointer ${
+          className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-blue-100 hover:bg-white/12 hover:text-white transition-colors cursor-pointer ${
             collapsed ? "justify-center" : ""
           }`}
         >

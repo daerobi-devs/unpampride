@@ -193,31 +193,16 @@ export function CollectibleStudentCard({
 
         {/* Compact Editorial Header: Blueprint Avatar + Identity + MatchScoreRing */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          {/* Compact Blueprint Micro-Grid Avatar Box */}
-          <div className="relative w-14 h-14 sm:w-[68px] sm:h-[68px] shrink-0 rounded-xl border border-slate-200/90 bg-[#F5F8FF] flex items-center justify-center overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-45"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, rgba(30,64,175,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(30,64,175,0.08) 1px, transparent 1px)",
-                backgroundSize: "10px 10px",
-              }}
-            />
-            <span className="pointer-events-none absolute top-1 left-1 w-2 h-2 border-t border-l border-[#0A192F]/35" />
-            <span className="pointer-events-none absolute top-1 right-1 w-2 h-2 border-t border-r border-[#0A192F]/35" />
-            <span className="pointer-events-none absolute bottom-1 left-1 w-2 h-2 border-b border-l border-[#0A192F]/35" />
-            <span className="pointer-events-none absolute bottom-1 right-1 w-2 h-2 border-b border-r border-[#0A192F]/35" />
-            <StudentAvatar
-              src={avatarSrc}
-              name={profile.full_name}
-              seed={profile.id}
-              size="lg"
-              verified={Boolean(profile.is_verified)}
-              rounded="xl"
-              className="relative z-10 scale-[0.78] sm:scale-90"
-            />
-          </div>
+          {/* Clean Character Avatar (no corner brackets or double clipping box) */}
+          <StudentAvatar
+            src={avatarSrc}
+            name={profile.full_name}
+            seed={profile.id}
+            size="lg"
+            verified={Boolean(profile.is_verified)}
+            rounded="xl"
+            className="shrink-0"
+          />
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">

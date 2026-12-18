@@ -45,7 +45,7 @@ export function StudentAvatar({
   return (
     <div className={`relative inline-flex shrink-0 ${dims.box} ${className}`}>
       <div
-        className={`w-full h-full overflow-hidden flex items-end justify-center ${radiusClass} ${ringClass}`}
+        className={`w-full h-full overflow-hidden flex items-center justify-center p-0.5 ${radiusClass} ${ringClass}`}
       >
         <img
           src={resolvedSrc}

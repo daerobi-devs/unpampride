@@ -397,30 +397,15 @@ export default function ProfilePage() {
 
               {/* Avatar + Identity */}
               <div className="flex items-center gap-3.5">
-                <div className="relative w-20 h-20 shrink-0 rounded-2xl border border-slate-200/90 bg-[#F5F8FF] flex items-center justify-center overflow-hidden">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-45"
-                    style={{
-                      backgroundImage:
-                        "linear-gradient(to right, rgba(30,64,175,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(30,64,175,0.08) 1px, transparent 1px)",
-                      backgroundSize: "10px 10px",
-                    }}
-                  />
-                  <span className="pointer-events-none absolute top-1.5 left-1.5 w-2 h-2 border-t border-l border-[#0A192F]/35" />
-                  <span className="pointer-events-none absolute top-1.5 right-1.5 w-2 h-2 border-t border-r border-[#0A192F]/35" />
-                  <span className="pointer-events-none absolute bottom-1.5 left-1.5 w-2 h-2 border-b border-l border-[#0A192F]/35" />
-                  <span className="pointer-events-none absolute bottom-1.5 right-1.5 w-2 h-2 border-b border-r border-[#0A192F]/35" />
-                  <StudentAvatar
-                    src={avatarPath}
-                    name={fullName || user?.full_name}
-                    seed={user?.id}
-                    size="lg"
-                    verified={Boolean(user?.is_verified)}
-                    rounded="xl"
-                    className="relative z-10"
-                  />
-                </div>
+                <StudentAvatar
+                  src={avatarPath}
+                  name={fullName || user?.full_name}
+                  seed={user?.id}
+                  size="xl"
+                  verified={Boolean(user?.is_verified)}
+                  rounded="xl"
+                  className="shrink-0"
+                />
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
