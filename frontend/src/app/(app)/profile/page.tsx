@@ -23,6 +23,7 @@ import { AvatarPicker } from "@/components/ui/AvatarPicker";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { HobbyBadge } from "@/components/ui/HobbyBadge";
+import { PushToggleButton } from "@/components/pwa/PushToggleButton";
 import { SlotPicker } from "@/components/ui/SlotPicker";
 import { StudentAvatar } from "@/components/ui/StudentAvatar";
 import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
@@ -1066,6 +1067,20 @@ export default function ProfilePage() {
                     ))}
                   </div>
                 )}
+              </Card>
+
+              <Card padding="lg" className="space-y-3 md:col-span-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-extrabold text-[#0A192F]">
+                      Notifikasi Push PWA
+                    </h2>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Terima notifikasi pesan baru langsung ke HP/laptop meski aplikasi ditutup (iPhone wajib Add to Home Screen).
+                    </p>
+                  </div>
+                </div>
+                <PushToggleButton />
               </Card>
             </div>
           )}

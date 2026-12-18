@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { PushToggleButton } from "@/components/pwa/PushToggleButton";
 import { StudentAvatar } from "@/components/ui/StudentAvatar";
 import { useAuth } from "@/lib/auth-context";
 import type { RoomItem } from "@/lib/types";
@@ -250,13 +251,16 @@ export function ChatSidebar({
   return (
     <aside className="w-full md:w-80 lg:w-[340px] shrink-0 bg-white md:border-r md:border-slate-200/80 flex flex-col h-full">
       <div className="p-3.5 sm:p-4 border-b border-slate-100 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-extrabold text-[#0A192F] tracking-tight">
             Ruang Obrolan
           </h2>
-          <Badge variant="sky" size="sm">
-            {rooms.length} Ruang
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            <PushToggleButton compact />
+            <Badge variant="sky" size="sm">
+              {rooms.length} Ruang
+            </Badge>
+          </div>
         </div>
 
         <div className="relative">

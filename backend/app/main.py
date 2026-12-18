@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.routers import admin, auth, chat, discovery, rooms, sessions
+from app.routers import admin, auth, chat, discovery, push, rooms, sessions
 from app.services import daeroom
 
 logger = logging.getLogger(__name__)
@@ -72,3 +72,4 @@ app.include_router(rooms.router)
 app.include_router(chat.router)
 app.include_router(sessions.router)
 app.include_router(admin.router)
+app.include_router(push.router)

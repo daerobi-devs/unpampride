@@ -391,6 +391,24 @@ export const api = {
       { method: "DELETE" }
     ),
 
+  // PWA Web Push
+  getVapidPublicKey: () =>
+    request<{ enabled: boolean; public_key: string }>("/api/push/vapid-public-key", {
+      skipAuth: true,
+    }),
+
+  subscribePush: (payload: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
+    request<{ subscribed: boolean }>("/api/push/subscribe", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  unsubscribePush: (endpoint: string) =>
+    request<{ subscribed: boolean }>("/api/push/unsubscribe", {
+      method: "POST",
+      body: JSON.stringify({ endpoint }),
+    }),
+
   // Sessions & Peer Review
   getSessions: () =>
     request<{ sessions?: StudySessionItem[]; upcoming?: StudySessionItem[]; past?: StudySessionItem[] } | StudySessionItem[]>(

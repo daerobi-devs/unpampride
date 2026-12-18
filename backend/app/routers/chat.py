@@ -24,7 +24,7 @@ from fastapi import (
 from app.core.security import get_current_user, get_user_from_ws_token
 from app.routers.discovery import is_blocked_between
 from app.schemas.models import MessageCreate
-from app.services import daeroom
+from app.services import daeroom, push
 from app.ws.manager import ws_manager
 
 logger = logging.getLogger(__name__)
@@ -451,6 +451,17 @@ async def send_room_message(
         room_id,
         {"event": "message", "message": msg_payload},
     )
+    online = await ws_manager.get_online_users(room_id)
+    asyncio.create_task(
+        push.notify_room_message(
+            room_id=room_id,
+            sender_id=user_id,
+            sender_name=current_user.get("full_name") or "Mahasiswa UNPAM",
+            message_type="text",
+            content=text,
+            online_user_ids=online,
+        )
+    )
     return msg_payload
 
 
@@ -516,6 +527,17 @@ async def upload_chat_image(
     await ws_manager.broadcast_to_room(
         room_id,
         {"event": "message", "message": msg_payload},
+    )
+    online = await ws_manager.get_online_users(room_id)
+    asyncio.create_task(
+        push.notify_room_message(
+            room_id=room_id,
+            sender_id=user_id,
+            sender_name=current_user.get("full_name") or "Mahasiswa UNPAM",
+            message_type="image",
+            content=caption.strip(),
+            online_user_ids=online,
+        )
     )
     return msg_payload
 
@@ -592,6 +614,17 @@ async def upload_chat_file(
     await ws_manager.broadcast_to_room(
         room_id,
         {"event": "message", "message": msg_payload},
+    )
+    online = await ws_manager.get_online_users(room_id)
+    asyncio.create_task(
+        push.notify_room_message(
+            room_id=room_id,
+            sender_id=user_id,
+            sender_name=current_user.get("full_name") or "Mahasiswa UNPAM",
+            message_type="file",
+            content=payload_content,
+            online_user_ids=online,
+        )
     )
     return msg_payload
 
@@ -740,6 +773,17 @@ async def websocket_room_chat(
             await ws_manager.broadcast_to_room(
                 room_id,
                 {"event": "message", "message": msg_payload},
+            )
+            online = await ws_manager.get_online_users(room_id)
+            asyncio.create_task(
+                push.notify_room_message(
+                    room_id=room_id,
+                    sender_id=user_id,
+                    sender_name=user.get("full_name") or "Mahasiswa UNPAM",
+                    message_type="text",
+                    content=content,
+                    online_user_ids=online,
+                )
             )
     except WebSocketDisconnect:
         pass

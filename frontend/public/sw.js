@@ -1,8 +1,8 @@
 // Lightweight UNPAM PRIDE Service Worker
-// Caches only same-origin static assets (icons, avatars, brand, hobby stickers).
+// Caches only same-origin static assets and handles Web Push notifications.
 // Never caches API responses, WebSocket connections, or authenticated user data.
 
-const CACHE_NAME = "unpampride-static-v1";
+const CACHE_NAME = "unpampride-static-v2";
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -39,7 +39,6 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Only handle same-origin static assets
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/ws/")) return;
 
@@ -60,6 +59,47 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         return res;
       });
+    })
+  );
+});
+
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+  let data = {};
+  try {
+    data = event.data.json();
+  } catch {
+    data = { title: "UNPAM PRIDE", body: event.data.text(), url: "/messages" };
+  }
+
+  const title = data.title || "UNPAM PRIDE";
+  const options = {
+    body: data.body || "Ada pesan baru untukmu.",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: data.tag || "unpampride-general",
+    renotify: true,
+    data: { url: data.url || "/messages" },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/messages";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ("focus" in client) {
+          client.navigate(targetUrl).catch(() => {});
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
     })
   );
 });
