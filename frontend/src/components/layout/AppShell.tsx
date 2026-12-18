@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { MobileBottomNav } from "./MobileBottomNav";
 import { Sidebar } from "./Sidebar";
 import { TopHeader } from "./TopHeader";
+import { InstallPwaPrompt } from "@/components/pwa/InstallPwaPrompt";
 import { useAuth } from "@/lib/auth-context";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -58,6 +60,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onLogout={handleLogout}
         />
 
+        <InstallPwaPrompt />
+
         {needsOnboarding && (
           <div className="bg-[#FFB800]/15 border-b border-[#FFB800]/35 px-4 lg:px-7 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#0A192F]">
@@ -87,6 +91,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {children}
           </div>
         </main>
+
+        <Suspense fallback={null}>
+          <MobileBottomNav />
+        </Suspense>
       </div>
     </div>
   );

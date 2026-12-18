@@ -1995,7 +1995,7 @@ export function ChatWindow({
               ? "Tulis keterangan gambar (opsional)..."
               : "Tulis pesan... (Shift+Enter baris baru, @ mention)"
           }
-          className="flex-1 resize-none max-h-[120px] px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] border border-slate-200/90 text-sm text-[#0A192F] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF] leading-snug"
+          className="flex-1 resize-none max-h-[120px] px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] border border-slate-200/90 text-base sm:text-sm text-[#0A192F] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF] leading-snug"
         />
 
         <button

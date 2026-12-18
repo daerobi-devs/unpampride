@@ -26,6 +26,7 @@
 
 html {
   scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
 }
 
 body {
@@ -33,6 +34,7 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
 }
 
 /* Subtle refined scrollbars */
