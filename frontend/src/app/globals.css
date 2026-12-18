@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand-navy: #0A192F;
+  --color-brand-blue: #1E40AF;
+  --color-brand-blue-hover: #2563EB;
+  --color-brand-ice: #F5F8FF;
+  --color-brand-gold: #FFB800;
+  --color-brand-gold-warm: #E5A93B;
+  --color-surface-white: #FFFFFF;
+
+  --font-sans: var(--font-plus-jakarta), var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --bg-canvas: #F5F8FF;
+  --bg-surface: #FFFFFF;
+  --ink-primary: #0A192F;
+  --ink-secondary: #475569;
+  --brand-primary: #1E40AF;
+  --brand-primary-hover: #2563EB;
+  --accent-gold: #FFB800;
+  --accent-gold-warm: #E5A93B;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Subtle refined scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 25, 47, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 64, 175, 0.35);
+}

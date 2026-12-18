@@ -1,0 +1,1 @@
+"""UNPAM PRIDE Backend Application."""

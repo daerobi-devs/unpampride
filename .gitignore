@@ -1,0 +1,27 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/.venv/
+.venv/
+
+# Build & Cache
+.next/
+frontend/.next/
+frontend/out/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.tsbuildinfo
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*

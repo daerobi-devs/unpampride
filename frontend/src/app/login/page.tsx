@@ -1,0 +1,498 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  CheckCircle2,
+  Loader2,
+  Lock,
+  Mail,
+  Shield,
+  User,
+  Users,
+} from "lucide-react";
+import { UnpamPrideLogo } from "@/components/brand/UnpamPrideLogo";
+import { PrideMascot } from "@/components/brand/PrideMascot";
+import { Badge } from "@/components/ui/Badge";
+import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
+
+type AuthTab = "login" | "register";
+
+const DEMO_STUDENT_CANDIDATES = [
+  "rafi.pratama@student.unpampride.id",
+  "siti.rahma@student.unpampride.id",
+  "dimas.pratama@unpampride.id",
+];
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { isAuthenticated, user, loading: authLoading, setSession } = useAuth();
+
+  const [tab, setTab] = useState<AuthTab>("login");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [demoLoading, setDemoLoading] = useState<"student" | "admin" | "google" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && user) {
+      if (user.role === "mitra_admin") {
+        router.replace("/admin");
+      } else if (!user.major_id || !user.campus) {
+        router.replace("/onboarding");
+      } else {
+        router.replace("/discover");
+      }
+    }
+  }, [authLoading, isAuthenticated, user, router]);
+
+  const finishAuth = (auth: Awaited<ReturnType<typeof api.login>>) => {
+    setSession(auth);
+    if (auth.user.role === "mitra_admin") {
+      router.push("/admin");
+    } else if (auth.needs_onboarding || !auth.user.major_id || !auth.user.campus) {
+      router.push("/onboarding");
+    } else {
+      router.push("/discover");
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      if (tab === "register") {
+        if (fullName.trim().length < 2) {
+          setError("Nama lengkap minimal 2 karakter.");
+          setSubmitting(false);
+          return;
+        }
+        if (password.length < 6) {
+          setError("Kata sandi minimal 6 karakter.");
+          setSubmitting(false);
+          return;
+        }
+        const auth = await api.register({
+          full_name: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          password,
+        });
+        finishAuth(auth);
+      } else {
+        const auth = await api.login({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+        finishAuth(auth);
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.detail);
+      } else {
+        setError("Tidak dapat terhubung ke server UNPAM PRIDE. Pastikan backend aktif.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setError(null);
+    setDemoLoading("google");
+    try {
+      const targetEmail =
+        email.trim() && email.includes("@")
+          ? email.trim().toLowerCase()
+          : "mahasiswa.google@unpampride.id";
+      const targetName =
+        fullName.trim().length >= 2 ? fullName.trim() : "Mahasiswa UNPAM Google";
+
+      const auth = await api.googleLogin({
+        email: targetEmail,
+        full_name: targetName,
+        google_id: `google_${targetEmail.replace(/[^a-z0-9]/g, "_")}`,
+      });
+      finishAuth(auth);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.detail
+          : "Gagal masuk dengan Google. Pastikan server backend berjalan."
+      );
+    } finally {
+      setDemoLoading(null);
+    }
+  };
+
+  const handleDemoStudent = async () => {
+    setError(null);
+    setDemoLoading("student");
+    try {
+      for (const candidateEmail of DEMO_STUDENT_CANDIDATES) {
+        try {
+          const auth = await api.login({
+            email: candidateEmail,
+            password: "Unpam123!",
+          });
+          finishAuth(auth);
+          return;
+        } catch {
+          // Try next seeded student email
+        }
+      }
+
+      // Fallback via Google demo upsert if seeded email differs
+      const auth = await api.googleLogin({
+        email: "demo.mahasiswa@unpampride.id",
+        full_name: "Raka Pratama",
+        google_id: "demo_unpam_student_001",
+      });
+      finishAuth(auth);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.detail
+          : "Gagal masuk ke akun demo mahasiswa. Pastikan backend aktif."
+      );
+    } finally {
+      setDemoLoading(null);
+    }
+  };
+
+  const handleDemoAdmin = async () => {
+    setError(null);
+    setDemoLoading("admin");
+    try {
+      const auth = await api.login({
+        email: "admin@unpampride.id",
+        password: "AdminUnpam123!",
+      });
+      finishAuth(auth);
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.detail
+          : "Gagal masuk ke akun demo Admin Mitra. Pastikan seed database sudah dijalankan."
+      );
+    } finally {
+      setDemoLoading(null);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F8FF] flex flex-col lg:flex-row">
+      {/* Left Brand & Mascot Showcase Panel */}
+      <div className="relative lg:w-[46%] xl:w-[48%] bg-[#1E40AF] text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between overflow-hidden">
+        {/* Subtle Decorative Geometry */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-white/8"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 -left-20 w-72 h-72 rounded-full bg-[#FFB800]/15"
+        />
+
+        <div className="relative z-10 flex items-center justify-between">
+          <Link href="/" aria-label="Kembali ke beranda UNPAM PRIDE">
+            <UnpamPrideLogo variant="sidebar" size="md" />
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-100 hover:text-white bg-white/10 hover:bg-white/15 px-3 py-1.5 rounded-full transition-colors"
+          >
+            <ArrowLeft size={14} />
+            <span>Beranda</span>
+          </Link>
+        </div>
+
+        <div className="relative z-10 my-8 lg:my-0 flex flex-col items-center lg:items-start text-center lg:text-left">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-xs font-semibold text-blue-50 mb-5">
+            <CheckCircle2 size={14} className="text-[#FFB800]" />
+            <span>100% Gratis untuk Mahasiswa Universitas Pamulang</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight">
+            Belajar bareng, bentuk tim lomba, dan perluas relasi lintas 10 fakultas.
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-blue-100/90 max-w-md leading-relaxed">
+            Cocokkan topik kuliah, skill proyek, dan jadwal luang Reguler A, B, maupun C dalam
+            satu platform aman tanpa perlu sebar nomor WhatsApp.
+          </p>
+
+          <div className="mt-8 w-full flex flex-col sm:flex-row items-center gap-6 bg-white/10 border border-white/15 rounded-2xl p-5 backdrop-blur-xs">
+            <PrideMascot size="md" mood="wave" className="shrink-0" />
+            <div className="space-y-2.5 text-left">
+              <div className="flex items-start gap-2.5">
+                <BookOpen size={16} className="text-[#FFB800] shrink-0 mt-0.5" />
+                <p className="text-xs text-blue-50 leading-relaxed">
+                  <strong className="text-white">Study Match & Pods:</strong> Rekomendasi partner
+                  berbasis Cosine Similarity & slot waktu luang.
+                </p>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Briefcase size={16} className="text-[#FFB800] shrink-0 mt-0.5" />
+                <p className="text-xs text-blue-50 leading-relaxed">
+                  <strong className="text-white">Project & Lomba Hub:</strong> Bentuk tim
+                  multi-role lintas prodi untuk PKM, KP, dan kompetisi.
+                </p>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Users size={16} className="text-[#FFB800] shrink-0 mt-0.5" />
+                <p className="text-xs text-blue-50 leading-relaxed">
+                  <strong className="text-white">4 Kampus UNPAM:</strong> Pusat, Viktor, Witana
+                  Harja, Serang, hingga kolaborasi Online.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 text-xs text-blue-200/80 flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-white/12">
+          <span>UNPAM PRIDE — Peer-Learning & Campus Connect</span>
+          <span>10 Fakultas · 25+ Program Studi</span>
+        </div>
+      </div>
+
+      {/* Right Auth Form Panel */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-14">
+        <div className="w-full max-w-md space-y-6">
+          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_40px_rgba(10,25,47,0.06)] p-6 sm:p-8">
+            {/* Header & Tabs */}
+            <div className="mb-6">
+              <h2 className="text-2xl font-extrabold text-[#0A192F] tracking-tight">
+                {tab === "login" ? "Masuk ke UNPAM PRIDE" : "Buat Akun Mahasiswa"}
+              </h2>
+              <p className="text-sm text-slate-500 mt-1">
+                {tab === "login"
+                  ? "Lanjutkan diskusi, jadwal sesi belajar, dan proyek tim kamu."
+                  : "Daftar dalam hitungan detik dan lengkapi profil akademikmu."}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F5F8FF] border border-slate-200/80 mb-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("login");
+                  setError(null);
+                }}
+                className={`py-2 rounded-lg text-sm font-bold transition-all cursor-pointer ${
+                  tab === "login"
+                    ? "bg-white text-[#1E40AF] shadow-xs"
+                    : "text-slate-500 hover:text-[#0A192F]"
+                }`}
+              >
+                Masuk
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("register");
+                  setError(null);
+                }}
+                className={`py-2 rounded-lg text-sm font-bold transition-all cursor-pointer ${
+                  tab === "register"
+                    ? "bg-white text-[#1E40AF] shadow-xs"
+                    : "text-slate-500 hover:text-[#0A192F]"
+                }`}
+              >
+                Daftar Baru
+              </button>
+            </div>
+
+            {/* Google Primary Login */}
+            <button
+              type="button"
+              disabled={submitting || demoLoading !== null}
+              onClick={handleGoogleLogin}
+              className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-[#F5F8FF] text-sm font-bold text-[#0A192F] transition-colors shadow-2xs cursor-pointer disabled:opacity-60"
+            >
+              {demoLoading === "google" ? (
+                <Loader2 size={18} className="animate-spin text-[#1E40AF]" />
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                  />
+                </svg>
+              )}
+              <span>Lanjutkan dengan Google</span>
+            </button>
+
+            <div className="relative my-5 flex items-center">
+              <div className="flex-1 border-t border-slate-200" />
+              <span className="px-3 text-xs font-semibold text-slate-400">
+                atau dengan email
+              </span>
+              <div className="flex-1 border-t border-slate-200" />
+            </div>
+
+            {error && (
+              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2">
+                <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {tab === "register" && (
+                <div>
+                  <label
+                    htmlFor="fullName"
+                    className="block text-xs font-bold text-[#0A192F] mb-1.5"
+                  >
+                    Nama Lengkap
+                  </label>
+                  <div className="relative">
+                    <User
+                      size={16}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                      id="fullName"
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Contoh: Ahmad Fauzi"
+                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-sm text-[#0A192F] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="email" className="block text-xs font-bold text-[#0A192F] mb-1.5">
+                  Email
+                </label>
+                <div className="relative">
+                  <Mail
+                    size={16}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="nama@unpampride.id"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-sm text-[#0A192F] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="password"
+                  className="block text-xs font-bold text-[#0A192F] mb-1.5"
+                >
+                  Kata Sandi
+                </label>
+                <div className="relative">
+                  <Lock
+                    size={16}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+                  <input
+                    id="password"
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={tab === "register" ? "Minimal 6 karakter" : "Masukkan kata sandi"}
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-sm text-[#0A192F] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/20 focus:border-[#1E40AF]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting || demoLoading !== null}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#1E40AF] hover:bg-[#2563EB] text-white text-sm font-bold shadow-[0_6px_18px_rgba(30,64,175,0.25)] transition-all cursor-pointer disabled:opacity-60"
+              >
+                {submitting ? (
+                  <Loader2 size={17} className="animate-spin" />
+                ) : (
+                  <>
+                    <span>{tab === "login" ? "Masuk Sekarang" : "Daftar & Lanjutkan"}</span>
+                    <ArrowRight size={16} />
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+
+          {/* One-Click Demo Helpers */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold text-[#0A192F] uppercase tracking-wider">
+                Akses Cepat Demo
+              </span>
+              <Badge variant="gold" size="sm">
+                1-Klik
+              </Badge>
+            </div>
+            <p className="text-xs text-slate-500">
+              Ingin langsung mencoba fitur matchmaking, study pod, chat, atau dashboard mitra?
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={submitting || demoLoading !== null}
+                onClick={handleDemoStudent}
+                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] hover:bg-blue-50 border border-blue-200/90 text-xs font-bold text-[#1E40AF] transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {demoLoading === "student" ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <User size={15} />
+                )}
+                <span>Coba Akun Demo Mahasiswa</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={submitting || demoLoading !== null}
+                onClick={handleDemoAdmin}
+                className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-[#FFB800]/50 text-xs font-bold text-[#8A5A00] transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {demoLoading === "admin" ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <Shield size={15} />
+                )}
+                <span>Coba Akun Demo Admin Mitra</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
