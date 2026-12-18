@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
@@ -21,6 +21,13 @@ export const metadata: Metadata = {
   title: "UNPAM PRIDE — Peer-Learning, Project Hub & Campus Connect",
   description:
     "Platform kolaborasi akademik gratis untuk seluruh mahasiswa Universitas Pamulang lintas 10 fakultas dan 25+ program studi.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({

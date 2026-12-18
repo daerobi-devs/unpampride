@@ -174,3 +174,72 @@ export function saveRoomDraft(roomId: string | number, text: string): void {
     // ignore storage errors
   }
 }
+
+export interface CompressedImageResult {
+  file: File;
+  originalSize: number;
+  compressedSize: number;
+}
+
+/**
+ * Resize and convert an image to WebP in the browser before uploading to save S3/MinIO storage.
+ * Falls back to the original file if decoding fails or the compressed output is larger.
+ */
+export async function compressImageFile(
+  file: File,
+  maxDimension = 1280,
+  quality = 0.78
+): Promise<CompressedImageResult> {
+  const originalSize = file.size;
+  if (typeof window === "undefined") {
+    return { file, originalSize, compressedSize: originalSize };
+  }
+
+  try {
+    const bitmapUrl = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Gagal membaca gambar"));
+      el.src = bitmapUrl;
+    });
+    URL.revokeObjectURL(bitmapUrl);
+
+    let targetW = img.naturalWidth || img.width;
+    let targetH = img.naturalHeight || img.height;
+    if (targetW > maxDimension || targetH > maxDimension) {
+      const ratio = Math.min(maxDimension / targetW, maxDimension / targetH);
+      targetW = Math.max(1, Math.round(targetW * ratio));
+      targetH = Math.max(1, Math.round(targetH * ratio));
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return { file, originalSize, compressedSize: originalSize };
+
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((b) => resolve(b), "image/webp", quality);
+    });
+
+    if (!blob || (blob.size >= originalSize && file.size <= 350 * 1024)) {
+      return { file, originalSize, compressedSize: originalSize };
+    }
+
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "foto";
+    const compressedFile = new File([blob], `${baseName}.webp`, {
+      type: "image/webp",
+      lastModified: Date.now(),
+    });
+    return {
+      file: compressedFile,
+      originalSize,
+      compressedSize: compressedFile.size,
+    };
+  } catch {
+    return { file, originalSize, compressedSize: originalSize };
+  }
+}

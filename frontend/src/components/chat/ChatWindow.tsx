@@ -47,6 +47,7 @@ import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
 import { IcebreakerCard } from "./IcebreakerCard";
 import { SessionModal } from "./SessionModal";
 import {
+  compressImageFile,
   extractLinksFromMessages,
   formatBytes,
   getFileBadgeStyle,
@@ -195,6 +196,8 @@ export function ChatWindow({
   // Image & Document upload & drag-drop state
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(null);
+  const [pendingOriginalSize, setPendingOriginalSize] = useState<number | null>(null);
+  const [compressingImage, setCompressingImage] = useState(false);
   const [pendingDoc, setPendingDoc] = useState<File | null>(null);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -324,6 +327,8 @@ export function ChatWindow({
     setMembers(room.members || []);
     setPendingFile(null);
     setPendingPreviewUrl(null);
+    setPendingOriginalSize(null);
+    setCompressingImage(false);
     setPendingDoc(null);
     setAttachMenuOpen(false);
     setSafetyMenuOpen(false);
@@ -412,6 +417,19 @@ export function ChatWindow({
       setUnreadNewCount(0);
     }
   };
+
+  // Keep latest message visible when mobile keyboard opens/resizes viewport
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!vv) return;
+    const handleViewportResize = () => {
+      if (isNearBottomRef.current) {
+        requestAnimationFrame(() => scrollToBottom("auto"));
+      }
+    };
+    vv.addEventListener("resize", handleViewportResize);
+    return () => vv.removeEventListener("resize", handleViewportResize);
+  }, [scrollToBottom]);
 
   // WebSocket connection with clean reconnect & typing indicator
   useEffect(() => {
@@ -660,20 +678,32 @@ export function ChatWindow({
   };
 
   const acceptImageFile = useCallback(
-    (file: File | null | undefined) => {
+    async (file: File | null | undefined) => {
       if (!file) return;
       if (!ALLOWED_MIME_TYPES.has(file.type.toLowerCase())) {
         setError("Format gambar harus JPG, PNG, atau WebP.");
         return;
       }
-      if (file.size > MAX_IMAGE_BYTES) {
-        setError("Ukuran gambar maksimal 5 MB.");
+      if (file.size > 15 * 1024 * 1024) {
+        setError("Ukuran gambar mentah maksimal 15 MB.");
         return;
       }
       setError(null);
-      if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
-      setPendingFile(file);
-      setPendingPreviewUrl(URL.createObjectURL(file));
+      setCompressingImage(true);
+      try {
+        const result = await compressImageFile(file, 1280, 0.78);
+        if (result.file.size > MAX_IMAGE_BYTES) {
+          setError("Ukuran gambar setelah kompresi masih melebihi 5 MB.");
+          return;
+        }
+        if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+        setPendingDoc(null);
+        setPendingOriginalSize(result.originalSize);
+        setPendingFile(result.file);
+        setPendingPreviewUrl(URL.createObjectURL(result.file));
+      } finally {
+        setCompressingImage(false);
+      }
     },
     [pendingPreviewUrl]
   );
@@ -1720,17 +1750,17 @@ export function ChatWindow({
           </div>
         ))}
 
-        {/* Typing Indicator */}
-        {typingNames.length > 0 && (
-          <div className="pt-2 pl-9 text-xs font-semibold text-[#1E40AF]">
-            {typingNames.length === 1
-              ? `${typingNames[0]} sedang mengetik...`
-              : `${typingNames.slice(0, 2).join(", ")} sedang mengetik...`}
-          </div>
-        )}
-
         <div ref={bottomRef} />
       </div>
+
+      {/* Pinned Typing Indicator Bar (outside scroll feed so never clipped) */}
+      {typingNames.length > 0 && (
+        <div className="px-4 py-1.5 bg-[#F5F8FF]/90 border-t border-blue-100/80 text-[11px] font-bold text-[#1E40AF] shrink-0 truncate">
+          {typingNames.length === 1
+            ? `${typingNames[0]} sedang mengetik...`
+            : `${typingNames.slice(0, 2).join(", ")} sedang mengetik...`}
+        </div>
+      )}
 
       {/* Scroll to Bottom Button with N New Messages Badge */}
       {showScrollBottom && (
@@ -1829,8 +1859,16 @@ export function ChatWindow({
         );
       })()}
 
+      {/* Compressing Image Indicator */}
+      {compressingImage && (
+        <div className="px-4 lg:px-5 py-2.5 bg-[#F5F8FF] border-t border-blue-100 flex items-center gap-2.5 text-xs font-bold text-[#1E40AF] shrink-0">
+          <Loader2 size={14} className="animate-spin" />
+          <span>Mengompres foto agar hemat storage &amp; cepat dikirim...</span>
+        </div>
+      )}
+
       {/* Pending Image Preview Bar */}
-      {pendingFile && pendingPreviewUrl && (
+      {pendingFile && pendingPreviewUrl && !compressingImage && (
         <div className="px-4 lg:px-5 py-2.5 bg-white border-t border-blue-100 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1842,7 +1880,10 @@ export function ChatWindow({
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#0A192F] truncate">{pendingFile.name}</p>
               <p className="text-[11px] text-slate-500">
-                {(pendingFile.size / 1024 / 1024).toFixed(2)} MB - Tambah keterangan opsional lalu kirim
+                {pendingOriginalSize && pendingOriginalSize > pendingFile.size
+                  ? `${formatBytes(pendingOriginalSize)} -> ${formatBytes(pendingFile.size)} (auto-kompres)`
+                  : `${formatBytes(pendingFile.size)}`}{" "}
+                - Tambah keterangan opsional lalu kirim
               </p>
             </div>
           </div>
@@ -1852,6 +1893,7 @@ export function ChatWindow({
               if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
               setPendingFile(null);
               setPendingPreviewUrl(null);
+              setPendingOriginalSize(null);
             }}
             className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
           >
@@ -1863,7 +1905,7 @@ export function ChatWindow({
       {/* Multiline Composer (Enter to send, Shift+Enter newline, Ctrl+V image) */}
       <form
         onSubmit={handleComposerSubmit}
-        className="px-3 sm:px-4 lg:px-5 py-3 bg-white border-t border-slate-200/80 flex items-end gap-2 shrink-0"
+        className="px-3 sm:px-4 lg:px-5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white border-t border-slate-200/80 flex items-end gap-2 shrink-0"
       >
         <input
           ref={fileInputRef}
@@ -1941,6 +1983,11 @@ export function ChatWindow({
           onChange={(e) => handleComposerChange(e.target.value)}
           onKeyDown={handleTextareaKeyDown}
           onPaste={handlePaste}
+          onFocus={() => {
+            if (isNearBottomRef.current) {
+              setTimeout(() => scrollToBottom("auto"), 120);
+            }
+          }}
           placeholder={
             pendingDoc
               ? "Tulis keterangan dokumen (opsional)..."
@@ -1953,10 +2000,10 @@ export function ChatWindow({
 
         <button
           type="submit"
-          disabled={sending || uploadingImage || (!inputText.trim() && !pendingFile && !pendingDoc)}
+          disabled={sending || uploadingImage || compressingImage || (!inputText.trim() && !pendingFile && !pendingDoc)}
           className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#1E40AF] hover:bg-[#2563EB] text-white text-xs font-bold shadow-xs transition-colors disabled:opacity-50 cursor-pointer shrink-0"
         >
-          {sending || uploadingImage ? (
+          {sending || uploadingImage || compressingImage ? (
             <Loader2 size={16} className="animate-spin" />
           ) : (
             <Send size={15} />
