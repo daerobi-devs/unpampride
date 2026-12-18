@@ -10,6 +10,11 @@ export interface AvatarOption {
 const CRAYON_FEMALE_IDS = new Set([
   1, 3, 5, 8, 10, 12, 13, 15, 18, 20, 22, 24, 26, 27, 29, 31, 33, 35, 36,
 ]);
+const STICK_FEMALE_IDS = new Set([1, 3, 5, 7, 9]);
+const POP_FEMALE_IDS = new Set([1, 3, 4, 8, 10, 11]);
+const INK_A_FEMALE_IDS = new Set([1, 4, 5]);
+const INK_B_FEMALE_IDS = new Set([1, 3, 5, 7, 8, 11]);
+const INK_C_FEMALE_IDS = new Set([1, 4, 6, 7, 9, 10]);
 
 export const AVATAR_CATALOG: AvatarOption[] = [
   // Koleksi UNPAM (Hijab & Kampus Lokal)
@@ -22,7 +27,7 @@ export const AVATAR_CATALOG: AvatarOption[] = [
   { id: "unpam-07", path: "/avatars/unpam-07.png", label: "Topi Navy Santai", gender: "male" },
   { id: "unpam-08", path: "/avatars/unpam-08.png", label: "Jaket Denim Kampus", gender: "male" },
 
-  // Koleksi Chibi Hijab & Cowok Baru
+  // Koleksi Chibi Hijab & Cowok
   ...Array.from({ length: 4 }, (_, i) => {
     const n = String(i + 1).padStart(2, "0");
     return {
@@ -61,8 +66,37 @@ export const AVATAR_CATALOG: AvatarOption[] = [
       gender: "female" as const,
     };
   }),
+  ...Array.from({ length: 25 }, (_, i) => {
+    const n = String(i + 1).padStart(2, "0");
+    return {
+      id: `cute-f-${n}`,
+      path: `/avatars/cute-f-${n}.png`,
+      label: `Cute Chibi ${n}`,
+      gender: "female" as const,
+    };
+  }),
 
-  // Koleksi Ilustrasi Monokrom & Line Art
+  // Koleksi Ilustrasi Monokrom, Pop Kuning & Stickman
+  ...Array.from({ length: 12 }, (_, i) => {
+    const id = i + 1;
+    const n = String(id).padStart(2, "0");
+    return {
+      id: `pop-${n}`,
+      path: `/avatars/pop-${n}.png`,
+      label: `Pop Kuning ${n}`,
+      gender: POP_FEMALE_IDS.has(id) ? ("female" as const) : ("male" as const),
+    };
+  }),
+  ...Array.from({ length: 9 }, (_, i) => {
+    const id = i + 1;
+    const n = String(id).padStart(2, "0");
+    return {
+      id: `stick-${n}`,
+      path: `/avatars/stick-${n}.png`,
+      label: `Crayon Lucu ${n}`,
+      gender: STICK_FEMALE_IDS.has(id) ? ("female" as const) : ("male" as const),
+    };
+  }),
   ...Array.from({ length: 6 }, (_, i) => {
     const n = String(i + 1).padStart(2, "0");
     return {
@@ -88,6 +122,36 @@ export const AVATAR_CATALOG: AvatarOption[] = [
       path: `/avatars/mono-f-${n}.png`,
       label: `Editorial ${n}`,
       gender: "female" as const,
+    };
+  }),
+  ...Array.from({ length: 6 }, (_, i) => {
+    const id = i + 1;
+    const n = String(id).padStart(2, "0");
+    return {
+      id: `ink-a-${n}`,
+      path: `/avatars/ink-a-${n}.png`,
+      label: `Sketsa A-${n}`,
+      gender: INK_A_FEMALE_IDS.has(id) ? ("female" as const) : ("male" as const),
+    };
+  }),
+  ...Array.from({ length: 12 }, (_, i) => {
+    const id = i + 1;
+    const n = String(id).padStart(2, "0");
+    return {
+      id: `ink-b-${n}`,
+      path: `/avatars/ink-b-${n}.png`,
+      label: `Sketsa B-${n}`,
+      gender: INK_B_FEMALE_IDS.has(id) ? ("female" as const) : ("male" as const),
+    };
+  }),
+  ...Array.from({ length: 12 }, (_, i) => {
+    const id = i + 1;
+    const n = String(id).padStart(2, "0");
+    return {
+      id: `ink-c-${n}`,
+      path: `/avatars/ink-c-${n}.png`,
+      label: `Sketsa C-${n}`,
+      gender: INK_C_FEMALE_IDS.has(id) ? ("female" as const) : ("male" as const),
     };
   }),
 

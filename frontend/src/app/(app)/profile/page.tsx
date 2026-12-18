@@ -692,7 +692,7 @@ export default function ProfilePage() {
                     Langsung terupdate di Live Preview dan akan tampil di Discover, Pods, dan Chat.
                   </p>
                 </div>
-                <Badge variant="sky" size="sm">90 Karakter</Badge>
+                <Badge variant="sky" size="sm">166 Karakter</Badge>
               </div>
               <AvatarPicker value={avatarPath} onChange={setAvatarPath} />
               <div className="pt-3 border-t border-slate-100 flex justify-end">
