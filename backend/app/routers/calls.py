@@ -117,15 +117,21 @@ async def create_call_token(
                 },
             },
         )
-        call_label = "panggilan video" if body.call_type == "video" else "panggilan suara"
-        asyncio.create_task(
-            push.notify_room_message(
-                room_id=room_id,
-                sender_id=user_id,
-                sender_name=full_name,
-                preview_text=f"Memulai {call_label} — klik untuk bergabung",
+        try:
+            call_label = "panggilan video" if body.call_type == "video" else "panggilan suara"
+            online_ids = await ws_manager.get_online_users(room_id)
+            asyncio.create_task(
+                push.notify_room_message(
+                    room_id=room_id,
+                    sender_id=user_id,
+                    sender_name=full_name,
+                    message_type="text",
+                    content=f"Memulai {call_label} — klik untuk bergabung",
+                    online_user_ids=online_ids,
+                )
             )
-        )
+        except Exception:
+            pass
 
     return {
         "token": token,
