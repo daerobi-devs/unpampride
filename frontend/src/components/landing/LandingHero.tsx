@@ -4,16 +4,16 @@ import { ArrowRight, Compass } from "lucide-react";
 
 export function LandingHero() {
   return (
-    <section className="relative flex flex-col justify-between overflow-hidden bg-white pt-6 sm:pt-8 lg:min-h-[calc(100dvh-72px)] lg:pt-10">
+    <section className="relative flex flex-col justify-between overflow-hidden bg-white pt-6 sm:pt-8 lg:min-h-[calc(100dvh-72px)] lg:pt-9">
       {/* Centered Headline, Subtitle & Dual Pill CTAs */}
       <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-        <h1 className="text-[2rem] font-extrabold leading-[1.1] tracking-tight text-[#0A192F] sm:text-5xl lg:text-[3.35rem]">
+        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight text-[#0A192F] sm:text-5xl lg:text-[3.5rem]">
           Temukan Circle Belajar,
           <br />
           Bangun <span className="text-[#1E40AF]">Tim Impianmu.</span>
         </h1>
 
-        <p className="mx-auto mt-3.5 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base lg:text-[1.05rem]">
+        <p className="mx-auto mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base lg:text-[1.05rem]">
           Terhubung dengan mahasiswa lintas 10 fakultas &amp; 25+ prodi UNPAM untuk
           belajar bareng, proyek lomba, dan pertemanan positif tanpa sebar nomor WA.
         </p>
@@ -36,14 +36,14 @@ export function LandingHero() {
         </div>
       </div>
 
-      {/* Seamless Wide 3D Group Selfie Artwork (Pride + Diverse Indonesian Friends) */}
-      <div className="relative mx-auto mt-6 w-full max-w-6xl px-0 sm:mt-7 lg:mt-4 lg:px-4">
+      {/* Full-Bleed Edge-to-Edge 3D Group Selfie Artwork */}
+      <div className="relative mt-5 w-full overflow-hidden sm:mt-6 lg:-mt-3">
         <img
           src="/brand/hero-community.webp"
           alt="Pride sang maskot bersama mahasiswa beragam dalam pose selfie ceria"
           width={1344}
           height={543}
-          className="mx-auto block h-auto w-full object-contain object-bottom select-none lg:max-h-[48vh] xl:max-h-[54vh]"
+          className="block h-auto w-full object-contain object-bottom select-none lg:h-[clamp(380px,56vh,540px)] lg:object-cover lg:object-top"
           fetchPriority="high"
         />
       </div>
