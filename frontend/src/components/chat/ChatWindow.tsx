@@ -27,6 +27,7 @@ import {
   MapPin,
   MoreVertical,
   Paperclip,
+  Phone,
   RotateCcw,
   Search,
   Send,
@@ -45,6 +46,7 @@ import { Modal } from "@/components/ui/Modal";
 import { StudentAvatar } from "@/components/ui/StudentAvatar";
 import { VerifiedBadge } from "@/components/ui/VerifiedBadge";
 import { IcebreakerCard } from "./IcebreakerCard";
+import { CallOverlay, type CallSessionInfo } from "./CallOverlay";
 import { SessionModal } from "./SessionModal";
 import {
   compressImageFile,
@@ -248,6 +250,46 @@ export function ChatWindow({
   // WebSocket live connection & typing state
   const [wsStatus, setWsStatus] = useState<"connecting" | "connected" | "reconnecting">("connecting");
   const [onlineCount, setOnlineCount] = useState<number>(1);
+
+  // LiveKit Voice & Video Call state
+  const [activeCall, setActiveCall] = useState<CallSessionInfo | null>(null);
+  const [incomingCall, setIncomingCall] = useState<{
+    callType: "audio" | "video";
+    callerName: string;
+  } | null>(null);
+  const [startingCall, setStartingCall] = useState(false);
+
+  const handleStartOrJoinCall = useCallback(
+    async (callType: "audio" | "video", notify = true) => {
+      if (startingCall) return;
+      setStartingCall(true);
+      setError(null);
+      try {
+        const res = await api.getCallToken(room.id, callType, notify);
+        setIncomingCall(null);
+        setActiveCall({
+          token: res.token,
+          url: res.url,
+          roomTitle: res.room_title || room.title || "Ruang Panggilan",
+          callType,
+        });
+      } catch (err) {
+        setError(
+          err instanceof ApiError
+            ? err.detail
+            : "Gagal memulai panggilan. Pastikan izin mikrofon/kamera tersedia."
+        );
+      } finally {
+        setStartingCall(false);
+      }
+    },
+    [startingCall, room.id, room.title]
+  );
+
+  const handleCloseCall = useCallback(() => {
+    setActiveCall(null);
+    api.endRoomCall(room.id).catch(() => {});
+  }, [room.id]);
   const [typingUsers, setTypingUsers] = useState<Record<string, string>>({});
   const typingTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const lastTypingSentRef = useRef<number>(0);
@@ -501,6 +543,16 @@ export function ChatWindow({
             setMessages((prev) => prev.filter((m) => String(m.id) !== deletedId));
             setActiveMsgId((prev) => (prev === deletedId ? null : prev));
             onRoomUpdated?.();
+          } else if (payload?.event === "call_started" && payload.caller) {
+            const callerId = String(payload.caller.id || "");
+            if (callerId && callerId !== String(user?.id)) {
+              setIncomingCall({
+                callType: payload.call_type === "video" ? "video" : "audio",
+                callerName: String(payload.caller.full_name || "Seseorang"),
+              });
+            }
+          } else if (payload?.event === "call_ended") {
+            setIncomingCall(null);
           } else if (payload?.event === "error" && payload.detail) {
             setError(String(payload.detail));
           }
@@ -1102,6 +1154,26 @@ export function ChatWindow({
 
         {/* Right Header Actions */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            disabled={startingCall}
+            onClick={() => handleStartOrJoinCall("audio", true)}
+            title="Panggilan Suara (Voice Call)"
+            className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 text-slate-600 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {startingCall ? <Loader2 size={15} className="animate-spin" /> : <Phone size={15} />}
+          </button>
+
+          <button
+            type="button"
+            disabled={startingCall}
+            onClick={() => handleStartOrJoinCall("video", true)}
+            title="Panggilan Video & Share Screen"
+            className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 hover:text-[#1E40AF] text-slate-600 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Video size={15} />
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -2395,6 +2467,42 @@ export function ChatWindow({
           </div>
         </div>
       </Modal>
+
+      {/* Incoming / Active Room Call Banner */}
+      {incomingCall && !activeCall && (
+        <div className="fixed bottom-20 left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-emerald-400/40 bg-[#0A192F] px-4 py-3 text-white shadow-2xl flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+              {incomingCall.callType === "video" ? <Video size={16} /> : <Phone size={16} />}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-extrabold">{incomingCall.callerName}</p>
+              <p className="text-[11px] text-emerald-300">
+                Memulai {incomingCall.callType === "video" ? "Video Call" : "Voice Call"}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIncomingCall(null)}
+              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 cursor-pointer"
+            >
+              Abaikan
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStartOrJoinCall(incomingCall.callType, false)}
+              className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-extrabold text-white cursor-pointer"
+            >
+              Gabung
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen LiveKit Call Overlay */}
+      {activeCall && <CallOverlay session={activeCall} onClose={handleCloseCall} />}
     </section>
   );
 }

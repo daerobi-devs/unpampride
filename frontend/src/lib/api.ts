@@ -414,6 +414,24 @@ export const api = {
       body: JSON.stringify({ endpoint }),
     }),
 
+  // LiveKit Voice / Video / Screen Share Calls
+  getCallToken: (roomId: number | string, callType: "audio" | "video" = "audio", notify = true) =>
+    request<{
+      token: string;
+      url: string;
+      room_name: string;
+      room_title: string;
+      call_type: "audio" | "video";
+    }>(`/api/rooms/${roomId}/call/token`, {
+      method: "POST",
+      body: JSON.stringify({ call_type: callType, notify }),
+    }),
+
+  endRoomCall: (roomId: number | string) =>
+    request<{ ok: boolean }>(`/api/rooms/${roomId}/call/end`, {
+      method: "POST",
+    }),
+
   // Sessions & Peer Review
   getSessions: () =>
     request<{ sessions?: StudySessionItem[]; upcoming?: StudySessionItem[]; past?: StudySessionItem[] } | StudySessionItem[]>(
