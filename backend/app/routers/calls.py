@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.services import daeroom, push
-from app.services.ws_manager import ws_manager
+from app.ws.manager import ws_manager
 
 router = APIRouter(tags=["calls"])
 
@@ -104,7 +104,7 @@ async def create_call_token(
     )
 
     if body.notify:
-        await ws_manager.broadcast_room(
+        await ws_manager.broadcast_to_room(
             room_id,
             {
                 "event": "call_started",
@@ -144,7 +144,7 @@ async def notify_call_ended(
     """Notify room members that a participant ended or left the call."""
     user_id = str(current_user["id"])
     await _ensure_room_member(room_id, user_id)
-    await ws_manager.broadcast_room(
+    await ws_manager.broadcast_to_room(
         room_id,
         {
             "event": "call_ended",
