@@ -1,5 +1,4 @@
 import React from "react";
-import Link from "next/link";
 import {
   ArrowUpRight,
   Compass,
@@ -13,6 +12,7 @@ import {
   BatteryCharging,
   Bell,
 } from "lucide-react";
+import { UnpamPrideLogo } from "@/components/brand/UnpamPrideLogo";
 
 const PROBLEMS = [
   "Susah nyari teman belajar satu frekuensi di luar kelas sendiri.",
@@ -207,26 +207,17 @@ export function HowItWorks() {
             </div>
           </div>
 
-          {/* Right: Editorial Brand Title */}
-          <div className="text-center lg:col-span-6 lg:pl-4 lg:text-left">
+          {/* Right: Official Brand Wordmark (exact match with Navbar) */}
+          <div className="flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:pl-4 lg:text-left">
             <p className="text-xs font-bold uppercase tracking-widest text-[#1E40AF]">
               Tampilan Aplikasi
             </p>
-            <h2 className="mt-2 font-display text-4xl font-extrabold tracking-[-0.03em] text-[#0A192F] sm:text-5xl lg:text-[3.5rem]">
-              <span className="text-[#1E40AF]">UNPAM</span> PRIDE
-            </h2>
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-              <p className="text-base font-medium text-slate-600 sm:text-lg">
-                Teman belajar &amp; kolaborasi kampus
-              </p>
-              <Link
-                href="/login"
-                aria-label="Masuk ke aplikasi"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-[#0A192F] transition-all duration-150 hover:border-[#1E40AF] hover:bg-[#1E40AF] hover:text-white"
-              >
-                <ArrowUpRight className="h-4.5 w-4.5" />
-              </Link>
+            <div className="mt-3">
+              <UnpamPrideLogo variant="light" size="lg" />
             </div>
+            <p className="mt-3 text-base font-medium text-slate-600 sm:text-lg">
+              Teman belajar &amp; kolaborasi kampus
+            </p>
           </div>
         </div>
 
