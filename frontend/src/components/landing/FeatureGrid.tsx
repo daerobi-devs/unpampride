@@ -96,10 +96,10 @@ export function FeatureGrid() {
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         {/* Clean Editorial Heading */}
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl lg:text-[2.75rem]">
+          <h2 className="font-display text-3xl font-extrabold tracking-[-0.025em] text-[#0A192F] sm:text-4xl lg:text-[2.85rem]">
             Bisa ngapain aja di sini?
           </h2>
-          <p className="mt-2 text-2xl font-bold italic tracking-tight text-[#1E40AF] sm:text-3xl">
+          <p className="mt-2 font-display text-2xl font-bold italic tracking-[-0.02em] text-[#1E40AF] sm:text-3xl">
             Simpel, santai, langsung kepake.
           </p>
         </div>
@@ -167,7 +167,7 @@ export function FeatureGrid() {
                     </div>
 
                     <div className="mt-5">
-                      <h3 className="text-xl font-extrabold tracking-tight text-[#0A192F]">
+                      <h3 className="font-display text-xl font-extrabold tracking-[-0.02em] text-[#0A192F]">
                         {card.title}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-slate-600">

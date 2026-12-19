@@ -7,7 +7,7 @@ export function LandingHero() {
     <section className="relative flex flex-col justify-between overflow-hidden bg-white pt-6 sm:pt-8 lg:min-h-[calc(100dvh-72px)] lg:pt-9">
       {/* Centered Headline, Subtitle & Dual Pill CTAs */}
       <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-        <h1 className="text-[2rem] font-extrabold leading-[1.08] tracking-tight text-[#0A192F] sm:text-5xl lg:text-[3.5rem]">
+        <h1 className="font-display text-[2.1rem] font-extrabold leading-[1.06] tracking-[-0.03em] text-[#0A192F] sm:text-5xl lg:text-[3.75rem]">
           Temukan Circle Belajar,
           <br />
           Bangun <span className="text-[#1E40AF]">Tim Impianmu.</span>

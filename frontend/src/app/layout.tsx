@@ -1,8 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -51,7 +58,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${plusJakarta.variable} ${inter.variable}`}>
+    <html lang="id" className={`${bricolageGrotesque.variable} ${plusJakarta.variable} ${inter.variable}`}>
       <body className="min-h-screen bg-[#F5F8FF] text-[#0A192F] font-sans antialiased selection:bg-[#1E40AF]/15 selection:text-[#1E40AF]">
         <ServiceWorkerRegister />
         <AuthProvider>{children}</AuthProvider>
