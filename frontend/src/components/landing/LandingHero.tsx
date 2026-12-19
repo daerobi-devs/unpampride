@@ -36,35 +36,35 @@ export function LandingHero() {
         </div>
       </div>
 
-      {/* Seamless Close-Up 3D Group Selfie Artwork (Pride Holding Camera + Diverse Friends) */}
-      <div className="relative z-0 mx-auto -mt-2 w-full max-w-[1380px] sm:-mt-4 lg:-mt-8">
-        <div className="relative w-full">
-          <img
-            src="/brand/hero-community-v2.webp"
-            alt="Pride sang maskot memegang kamera bersama mahasiswa beragam dalam pose selfie ceria"
-            width={2048}
-            height={1071}
-            className="mx-auto block h-auto w-full object-contain object-bottom select-none"
-            fetchPriority="high"
-          />
-
-          {/* Soft Left & Right Side Feathers so edges never look sharply boxed on wide screens */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 hidden w-16 bg-gradient-to-r from-white to-transparent sm:block md:w-24 lg:w-32"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-16 bg-gradient-to-l from-white to-transparent sm:block md:w-24 lg:w-32"
-          />
-        </div>
+      {/* Crisp Close-Up 3D Group Selfie Artwork (No hazy fog, full clarity) */}
+      <div className="relative z-0 mx-auto -mt-2 w-full max-w-[1440px] sm:-mt-4 lg:-mt-8">
+        <img
+          src="/brand/hero-community-v2.webp"
+          alt="Pride sang maskot memegang kamera bersama mahasiswa beragam dalam pose selfie ceria"
+          width={2048}
+          height={1071}
+          className="mx-auto block h-auto w-full object-contain object-bottom select-none"
+          fetchPriority="high"
+        />
       </div>
 
-      {/* Full-Width Seamless Bottom Mist + Soft Wave melting Hero into Ice Blue Notebook Section */}
+      {/* Clean Organic Curved Arch connecting White Hero into Ice Blue Section */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-b from-transparent via-[#F5F8FF]/65 to-[#F5F8FF] sm:h-28 lg:h-32"
-      />
+        className="pointer-events-none relative -mt-6 w-full overflow-hidden leading-none sm:-mt-10 lg:-mt-14"
+      >
+        <svg
+          className="block h-8 w-full sm:h-12 lg:h-16"
+          viewBox="0 0 1440 80"
+          fill="none"
+          preserveAspectRatio="none"
+        >
+          <path
+            d="M0 0C260 54 500 72 720 72C940 72 1180 54 1440 0V80H0V0Z"
+            fill="#F5F8FF"
+          />
+        </svg>
+      </div>
     </section>
   );
 }
