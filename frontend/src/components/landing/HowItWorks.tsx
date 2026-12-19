@@ -32,27 +32,27 @@ const SOLUTIONS = [
 
 function MiniPhonePreview() {
   return (
-    <div className="relative mx-auto w-[270px] rounded-[2.6rem] bg-[#0A192F] p-2.5 shadow-[0_32px_64px_-16px_rgba(10,25,47,0.42),0_0_0_1px_rgba(255,255,255,0.12)] sm:w-[295px]">
+    <div className="relative mx-auto aspect-[9/19.2] w-[250px] rounded-[2.9rem] bg-gradient-to-b from-slate-800 via-[#0A192F] to-slate-900 p-[7px] shadow-[0_34px_68px_-16px_rgba(10,25,47,0.46),0_0_0_1.5px_rgba(255,255,255,0.16)] sm:w-[268px]">
       {/* Metallic side button accents */}
       <span
         aria-hidden="true"
-        className="absolute -left-[3px] top-20 h-7 w-[3px] rounded-l bg-slate-700"
+        className="absolute -left-[2.5px] top-24 h-7 w-[2.5px] rounded-l bg-slate-600"
       />
       <span
         aria-hidden="true"
-        className="absolute -left-[3px] top-30 h-11 w-[3px] rounded-l bg-slate-700"
+        className="absolute -left-[2.5px] top-36 h-12 w-[2.5px] rounded-l bg-slate-600"
       />
       <span
         aria-hidden="true"
-        className="absolute -right-[3px] top-24 h-14 w-[3px] rounded-r bg-slate-700"
+        className="absolute -right-[2.5px] top-28 h-16 w-[2.5px] rounded-r bg-slate-600"
       />
 
       {/* Screen */}
-      <div className="overflow-hidden rounded-[2rem] bg-white">
+      <div className="flex h-full flex-col overflow-hidden rounded-[2.35rem] bg-white">
         {/* Status Bar + Dynamic Island */}
-        <div className="relative flex items-center justify-between px-5 pt-2.5 pb-1.5 text-[10px] font-bold text-[#0A192F]">
+        <div className="relative flex shrink-0 items-center justify-between px-5 pt-3 pb-2 text-[10px] font-bold text-[#0A192F]">
           <span>09:41</span>
-          <div className="h-4.5 w-16 rounded-full bg-[#0A192F]" />
+          <div className="h-[18px] w-[68px] rounded-full bg-[#0A192F]" />
           <div className="flex items-center gap-1">
             <Wifi className="h-2.5 w-2.5" />
             <BatteryCharging className="h-3 w-3" />
@@ -60,7 +60,7 @@ function MiniPhonePreview() {
         </div>
 
         {/* App Header */}
-        <div className="flex items-center justify-between px-4 pt-1.5 pb-2">
+        <div className="flex shrink-0 items-center justify-between px-4 pt-2 pb-2.5">
           <div>
             <p className="text-[11px] font-extrabold leading-tight text-[#0A192F]">
               Halo, Mahasiswa
@@ -69,13 +69,13 @@ function MiniPhonePreview() {
               Kampus Viktor · FIKOM
             </p>
           </div>
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F5F8FF] text-[#1E40AF]">
-            <Bell className="h-3 w-3" />
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F5F8FF] text-[#1E40AF]">
+            <Bell className="h-3.5 w-3.5" />
           </div>
         </div>
 
         {/* Promo Banner inside Phone */}
-        <div className="mx-3.5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E40AF] to-[#0A192F] p-3 text-white">
+        <div className="mx-3.5 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E40AF] to-[#0A192F] p-3.5 text-white shadow-sm shadow-[#1E40AF]/20">
           <div className="flex items-center justify-between gap-2">
             <div>
               <span className="inline-block rounded-full bg-[#FFB800] px-2 py-0.5 text-[8px] font-extrabold text-[#0A192F]">
@@ -91,21 +91,21 @@ function MiniPhonePreview() {
             <img
               src="/brand/unpam-pride-shield.png"
               alt="Shield"
-              width={40}
-              height={40}
+              width={42}
+              height={42}
               className="h-10 w-10 shrink-0 object-contain drop-shadow"
             />
           </div>
         </div>
 
         {/* Search Input Mock */}
-        <div className="mx-3.5 mt-2.5 flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[9px] text-slate-400">
+        <div className="mx-3.5 mt-3 flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-[9px] text-slate-400">
           <Search className="h-3 w-3 text-slate-400" />
           <span>Cari topik atau teman...</span>
         </div>
 
         {/* Mini Category Icons */}
-        <div className="mt-3 grid grid-cols-4 gap-1 px-3.5 text-center">
+        <div className="mt-3.5 grid shrink-0 grid-cols-4 gap-1 px-3.5 text-center">
           {[
             { label: "Teman", icon: Compass },
             { label: "Pods", icon: Users },
@@ -115,7 +115,7 @@ function MiniPhonePreview() {
             const Icon = item.icon;
             return (
               <div key={item.label} className="flex flex-col items-center gap-1">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F5F8FF] text-[#1E40AF]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F5F8FF] text-[#1E40AF]">
                   <Icon className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-[8px] font-semibold text-slate-600">
@@ -127,9 +127,9 @@ function MiniPhonePreview() {
         </div>
 
         {/* Mini Student Match Cards */}
-        <div className="mt-3 px-3.5">
+        <div className="mt-3.5 flex-1 px-3.5">
           <div className="flex items-center justify-between">
-            <span className="text-[9px] font-extrabold text-[#0A192F]">
+            <span className="text-[9.5px] font-extrabold text-[#0A192F]">
               Rekomendasi Buatmu
             </span>
             <span className="text-[8px] font-bold text-[#1E40AF]">Lihat</span>
@@ -142,18 +142,18 @@ function MiniPhonePreview() {
             ].map((p) => (
               <div
                 key={p.name}
-                className="rounded-xl border border-slate-100 bg-[#F5F8FF]/80 p-2 text-center"
+                className="rounded-xl border border-slate-100 bg-[#F5F8FF]/85 p-2 text-center"
               >
-                <div className="mx-auto h-10 w-10 overflow-hidden rounded-full bg-white p-0.5 shadow-2xs">
+                <div className="mx-auto h-11 w-11 overflow-hidden rounded-full bg-white p-0.5 shadow-2xs">
                   <img
                     src={p.img}
                     alt={p.name}
-                    width={40}
-                    height={40}
+                    width={44}
+                    height={44}
                     className="h-full w-full object-contain"
                   />
                 </div>
-                <p className="mt-1 text-[9px] font-extrabold text-[#0A192F]">
+                <p className="mt-1.5 text-[9px] font-extrabold text-[#0A192F]">
                   {p.name}
                 </p>
                 <p className="text-[8px] text-slate-500">{p.dept}</p>
@@ -163,15 +163,33 @@ function MiniPhonePreview() {
               </div>
             ))}
           </div>
+
+          {/* Mini Study Pod Row filling realistic screen height */}
+          <div className="mt-2.5 flex items-center justify-between rounded-xl border border-blue-100 bg-white px-2.5 py-2 shadow-2xs">
+            <div>
+              <p className="text-[8.5px] font-extrabold text-[#0A192F]">
+                Diskusi UTS Basis Data
+              </p>
+              <p className="text-[7.5px] text-slate-500">
+                4 teman gabung · Online
+              </p>
+            </div>
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[7.5px] font-bold text-amber-800">
+              Gabung
+            </span>
+          </div>
         </div>
 
-        {/* Mini Bottom Nav */}
-        <div className="mt-3 flex items-center justify-around border-t border-slate-100 bg-white px-2 py-2 text-slate-400">
-          <Compass className="h-3.5 w-3.5 text-[#1E40AF]" />
-          <Users className="h-3.5 w-3.5" />
-          <FolderKanban className="h-3.5 w-3.5" />
-          <MessageSquare className="h-3.5 w-3.5" />
-          <User className="h-3.5 w-3.5" />
+        {/* Mini Bottom Nav + Home Indicator */}
+        <div className="shrink-0 border-t border-slate-100 bg-white px-2 pt-2.5 pb-1.5">
+          <div className="flex items-center justify-around text-slate-400">
+            <Compass className="h-3.5 w-3.5 text-[#1E40AF]" />
+            <Users className="h-3.5 w-3.5" />
+            <FolderKanban className="h-3.5 w-3.5" />
+            <MessageSquare className="h-3.5 w-3.5" />
+            <User className="h-3.5 w-3.5" />
+          </div>
+          <div className="mx-auto mt-2.5 h-1 w-20 rounded-full bg-[#0A192F]/80" />
         </div>
       </div>
     </div>
@@ -201,7 +219,7 @@ export function HowItWorks() {
         {/* Top Row: Tilted Phone Preview + App Title */}
         <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           {/* Left: Tilted Floating Phone (overlaps blue banner below on desktop) */}
-          <div className="relative z-20 flex justify-center lg:col-span-6 lg:-mb-32">
+          <div className="relative z-20 flex justify-center lg:col-span-6 lg:-mb-44">
             <div className="transition-transform duration-500 ease-out lg:-rotate-12 lg:hover:-rotate-6 lg:hover:-translate-y-2">
               <MiniPhonePreview />
             </div>
