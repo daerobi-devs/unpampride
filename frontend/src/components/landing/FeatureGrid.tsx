@@ -66,9 +66,9 @@ const NOTE_CARDS = [
   },
   {
     step: "04",
-    title: "Ngobrol aman tanpa nomor WA.",
+    title: "Ngobrol santai & aman.",
     description:
-      "Chat, kirim foto catatan, dan bagiin file langsung di dalam aplikasi tanpa sebar kontak pribadi.",
+      "Chat, kirim foto catatan, dan bagiin file langsung di dalam aplikasi dengan rapi.",
     icon: MessageSquare,
     frameClass: "bg-[#1E40AF]",
     iconClass: "bg-blue-50 text-[#1E40AF]",

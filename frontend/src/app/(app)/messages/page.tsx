@@ -132,7 +132,7 @@ function MessagesWorkspaceInner() {
               {loading ? "Memuat Percakapan..." : "Pilih atau Mulai Ruang Kolaborasi"}
             </h3>
             <p className="text-sm text-slate-600 mt-1.5 max-w-md leading-relaxed">
-              Diskusi real-time, kirim foto catatan/soal, dan atur jadwal sesi tanpa harus membagikan nomor WA pribadi.
+              Diskusi langsung, kirim foto catatan atau file, dan atur jadwal belajar bareng di satu ruang.
             </p>
 
             {!loading && (

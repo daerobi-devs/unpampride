@@ -250,7 +250,7 @@ export default function LoginPage() {
           </h1>
           <p className="mt-3 text-sm sm:text-base text-blue-100/90 max-w-md leading-relaxed">
             Cocokkan topik kuliah, skill proyek, dan jadwal luang Reguler A, B, maupun C dalam
-            satu platform aman tanpa perlu sebar nomor WhatsApp.
+            satu platform rapi buat belajar bareng dan bikin proyek.
           </p>
 
           <div className="mt-8 w-full flex flex-col sm:flex-row items-center gap-6 bg-white/10 border border-white/15 rounded-2xl p-5 backdrop-blur-xs">

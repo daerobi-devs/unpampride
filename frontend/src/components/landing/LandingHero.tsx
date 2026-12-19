@@ -15,7 +15,7 @@ export function LandingHero() {
 
         <p className="mx-auto mt-3.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-base lg:text-[1.05rem]">
           Terhubung dengan mahasiswa lintas 10 fakultas &amp; 25+ prodi UNPAM untuk
-          belajar bareng, proyek lomba, dan pertemanan positif tanpa sebar nomor WA.
+          belajar bareng, proyek lomba, dan pertemanan positif di satu tempat.
         </p>
 
         <div className="mt-5 flex flex-col items-center justify-center gap-2.5 sm:mt-6 sm:flex-row sm:gap-3">

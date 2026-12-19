@@ -964,7 +964,7 @@ export default function CampusConnectPage() {
         title="Sapa Mahasiswa UNPAM"
         description={
           targetStudent
-            ? `Kirim sapaan singkat ke ${targetStudent.full_name} tanpa membocorkan nomor WA pribadi.`
+            ? `Kirim sapaan singkat untuk mulai kenalan dengan ${targetStudent.full_name}.`
             : undefined
         }
         size="md"

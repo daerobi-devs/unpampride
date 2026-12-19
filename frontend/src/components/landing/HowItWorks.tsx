@@ -16,8 +16,8 @@ import { UnpamPrideLogo } from "@/components/brand/UnpamPrideLogo";
 
 const PROBLEMS = [
   "Susah nyari teman belajar satu frekuensi di luar kelas sendiri.",
-  "Grup WhatsApp kelas gampang penuh dan diskusi penting tenggelam.",
-  "Ragu kenalan baru karena takut harus sebar nomor HP pribadi.",
+  "Grup chat kelas gampang penuh dan diskusi penting cepat tenggelam.",
+  "Canggung mulai obrolan duluan kalau belum tahu minat & kesamaannya.",
   "Mau ikut lomba atau PKM tapi bingung cari anggota lintas jurusan.",
   "Jadwal kuliah Reg A, B, dan C beda-beda jadi susah janjian.",
 ];
@@ -25,7 +25,7 @@ const PROBLEMS = [
 const SOLUTIONS = [
   "Rekomendasi teman belajar sesuai minat, topik, dan waktu luangmu.",
   "Ruang Study Pod yang rapi dan gampang diikuti kapan saja.",
-  "Chat & kirim catatan langsung di aplikasi tanpa sebar nomor WA.",
+  "Chat & kirim catatan langsung di dalam aplikasi dengan rapi.",
   "Project Hub khusus buat kumpulin tim lintas 10 fakultas UNPAM.",
   "Filter simpel per kampus & jadwal kelas biar nggak ribet.",
 ];
