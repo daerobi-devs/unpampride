@@ -37,13 +37,13 @@ export function LandingHero() {
       </div>
 
       {/* Full-Bleed Edge-to-Edge 3D Group Selfie Artwork */}
-      <div className="relative mt-5 w-full overflow-hidden sm:mt-6 lg:-mt-3">
+      <div className="relative mt-4 w-full sm:mt-5 lg:mt-2">
         <img
-          src="/brand/hero-community.webp"
+          src="/brand/hero-community.webp?v=2"
           alt="Pride sang maskot bersama mahasiswa beragam dalam pose selfie ceria"
           width={1344}
           height={543}
-          className="block h-auto w-full object-contain object-bottom select-none lg:h-[clamp(380px,56vh,540px)] lg:object-cover lg:object-top"
+          className="block h-auto w-full object-contain object-bottom select-none"
           fetchPriority="high"
         />
       </div>
