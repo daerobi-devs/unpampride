@@ -218,8 +218,8 @@ export function HowItWorks() {
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         {/* Top Row: Tilted Phone Preview + App Title */}
         <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          {/* Left: Tilted Floating Phone (overlaps blue banner below on desktop) */}
-          <div className="relative z-20 flex justify-center lg:col-span-6 lg:-mb-44">
+          {/* Left: Tilted Floating Phone (kisses top rim of blue banner without covering text) */}
+          <div className="relative z-20 flex justify-center lg:col-span-6 lg:-mb-14">
             <div className="transition-transform duration-500 ease-out lg:-rotate-12 lg:hover:-rotate-6 lg:hover:-translate-y-2">
               <MiniPhonePreview />
             </div>
@@ -240,7 +240,7 @@ export function HowItWorks() {
         </div>
 
         {/* Chunky Rounded Royal Blue Overview Banner */}
-        <div className="relative z-10 mt-10 overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#0A192F] px-7 py-10 text-white shadow-[0_24px_54px_-18px_rgba(30,64,175,0.45)] sm:px-10 sm:py-12 lg:mt-6 lg:min-h-[260px] lg:pt-14">
+        <div className="relative z-10 mt-10 overflow-hidden rounded-[2.25rem] bg-gradient-to-br from-[#1E40AF] via-[#1E3A8A] to-[#0A192F] px-7 py-10 text-white shadow-[0_24px_54px_-18px_rgba(30,64,175,0.45)] sm:px-10 sm:py-12 lg:mt-6 lg:min-h-[260px] lg:pt-20">
           {/* Subtle decorative rings */}
           <div
             aria-hidden="true"
