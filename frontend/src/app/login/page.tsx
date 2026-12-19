@@ -214,8 +214,8 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F8FF] flex flex-col lg:flex-row">
-      {/* Left Brand & Mascot Showcase Panel */}
-      <div className="relative lg:w-[46%] xl:w-[48%] bg-[#1E40AF] text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between overflow-hidden">
+      {/* Left Brand & Mascot Showcase Panel (Desktop only — keeps mobile login instant & clean) */}
+      <div className="relative hidden lg:flex lg:w-[46%] xl:w-[48%] bg-[#1E40AF] text-white p-12 flex-col justify-between overflow-hidden">
         {/* Subtle Decorative Geometry */}
         <div
           aria-hidden="true"
@@ -259,8 +259,8 @@ export default function LoginPage() {
               <div className="flex items-start gap-2.5">
                 <BookOpen size={16} className="text-[#FFB800] shrink-0 mt-0.5" />
                 <p className="text-xs text-blue-50 leading-relaxed">
-                  <strong className="text-white">Study Match & Pods:</strong> Rekomendasi partner
-                  berbasis Cosine Similarity & slot waktu luang.
+                  <strong className="text-white">Study Match &amp; Pods:</strong> Rekomendasi partner
+                  sesuai minat &amp; slot waktu luang.
                 </p>
               </div>
               <div className="flex items-start gap-2.5">
@@ -288,9 +288,23 @@ export default function LoginPage() {
       </div>
 
       {/* Right Auth Form Panel */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-14">
-        <div className="w-full max-w-md space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_40px_rgba(10,25,47,0.06)] p-6 sm:p-8">
+      <div className="flex-1 flex flex-col items-center justify-start lg:justify-center p-4 sm:p-8 lg:p-14">
+        {/* Compact Mobile Top Header (zero giant blue wall pushing form down) */}
+        <div className="flex lg:hidden w-full max-w-md items-center justify-between py-2 mb-3">
+          <Link href="/" aria-label="Kembali ke beranda UNPAM PRIDE">
+            <UnpamPrideLogo variant="light" size="sm" />
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A192F] hover:text-[#1E40AF] bg-white border border-slate-200 px-3 py-1.5 rounded-full shadow-2xs transition-colors"
+          >
+            <ArrowLeft size={14} />
+            <span>Beranda</span>
+          </Link>
+        </div>
+
+        <div className="w-full max-w-md space-y-5">
+          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_12px_40px_rgba(10,25,47,0.06)] p-5 sm:p-8">
             {/* Header & Tabs */}
             <div className="mb-6">
               <h2 className="text-2xl font-extrabold text-[#0A192F] tracking-tight">
