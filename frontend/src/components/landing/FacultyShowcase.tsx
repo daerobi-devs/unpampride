@@ -267,24 +267,24 @@ export function FacultyShowcase() {
                     : "border-b-slate-200/60 opacity-35 saturate-50"
                 }`}
               >
-                {/* Soft 3D Recessed Pastel Stage for Miniature */}
+                {/* Soft 3D Recessed Pastel Stage for Big Crisp 3D Miniature */}
                 <div
-                  className={`relative flex flex-col items-center rounded-[1.45rem] bg-gradient-to-b px-3 pt-3 pb-2 shadow-[inset_0_2px_10px_rgba(10,25,47,0.04)] ${faculty.stageClass}`}
+                  className={`relative flex items-center justify-center overflow-hidden rounded-[1.45rem] bg-gradient-to-b px-1.5 pt-5 pb-1 shadow-[inset_0_2px_10px_rgba(10,25,47,0.04)] ${faculty.stageClass}`}
                 >
                   <span
-                    className={`self-start rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide shadow-2xs ${faculty.badgeClass}`}
+                    className={`absolute top-2.5 left-2.5 z-10 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide shadow-2xs ${faculty.badgeClass}`}
                   >
                     {faculty.code}
                   </span>
 
-                  <div className="relative my-1 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
+                  <div className="relative flex h-36 w-full items-center justify-center sm:h-40 lg:h-44">
                     <img
                       src={faculty.image}
                       alt={`Ikon 3D Fakultas ${faculty.name}`}
                       width={320}
                       height={320}
                       loading="lazy"
-                      className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-110 group-hover:drop-shadow-[0_14px_18px_rgba(10,25,47,0.15)]"
+                      className="h-full w-full scale-[1.08] object-contain mix-blend-multiply transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.18] group-hover:drop-shadow-[0_14px_18px_rgba(10,25,47,0.16)]"
                     />
                   </div>
                 </div>
