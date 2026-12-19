@@ -2,7 +2,7 @@
 // Caches only same-origin static assets and handles Web Push notifications.
 // Never caches API responses, WebSocket connections, or authenticated user data.
 
-const CACHE_NAME = "unpampride-static-v3";
+const CACHE_NAME = "unpampride-static-v4";
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
