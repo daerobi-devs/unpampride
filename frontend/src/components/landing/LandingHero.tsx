@@ -36,20 +36,35 @@ export function LandingHero() {
         </div>
       </div>
 
-      {/* Ultra-Sharp Close-Up 3D Group Selfie Artwork (Pride Holding Camera + Diverse Friends) */}
-      <div className="relative mx-auto mt-3 w-full max-w-[1360px] sm:mt-4 lg:mt-1">
-        <img
-          src="/brand/hero-community-v2.webp"
-          alt="Pride sang maskot memegang kamera bersama mahasiswa beragam dalam pose selfie ceria"
-          width={2048}
-          height={1071}
-          className="mx-auto block h-auto w-full object-contain object-bottom select-none"
-          fetchPriority="high"
-        />
+      {/* Seamless Close-Up 3D Group Selfie Artwork (Pride Holding Camera + Diverse Friends) */}
+      <div className="relative z-0 mx-auto -mt-2 w-full max-w-[1380px] sm:-mt-4 lg:-mt-8">
+        <div className="relative w-full">
+          <img
+            src="/brand/hero-community-v2.webp"
+            alt="Pride sang maskot memegang kamera bersama mahasiswa beragam dalam pose selfie ceria"
+            width={2048}
+            height={1071}
+            className="mx-auto block h-auto w-full object-contain object-bottom select-none"
+            fetchPriority="high"
+          />
+
+          {/* Soft Left & Right Side Feathers so edges never look sharply boxed on wide screens */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 hidden w-16 bg-gradient-to-r from-white to-transparent sm:block md:w-24 lg:w-32"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 hidden w-16 bg-gradient-to-l from-white to-transparent sm:block md:w-24 lg:w-32"
+          />
+        </div>
       </div>
 
-      {/* Soft seamless transition strip into next Ice Blue section */}
-      <div className="h-2 w-full bg-gradient-to-b from-white to-[#F5F8FF]" />
+      {/* Full-Width Seamless Bottom Mist + Soft Wave melting Hero into Ice Blue Notebook Section */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-20 bg-gradient-to-b from-transparent via-[#F5F8FF]/65 to-[#F5F8FF] sm:h-28 lg:h-32"
+      />
     </section>
   );
 }

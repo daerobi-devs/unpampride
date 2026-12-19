@@ -81,7 +81,7 @@ export function FeatureGrid() {
   return (
     <section
       id="fitur"
-      className="relative overflow-hidden bg-[#F5F8FF] py-16 sm:py-22 lg:py-28"
+      className="relative overflow-hidden bg-[#F5F8FF] pt-8 pb-16 sm:pt-12 sm:pb-22 lg:pt-14 lg:pb-28"
     >
       {/* Subtle horizontal notebook lines */}
       <div
