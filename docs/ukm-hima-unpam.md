@@ -3,7 +3,8 @@
 Dokumen referensi resmi untuk fitur **Klub & Komunitas (UKM Hub)** di **UNPAM PRIDE**.
 Semua organisasi di bawah berada di bawah koordinasi resmi **Lembaga Kemahasiswaan dan Alumni (LKA) UNPAM**:
 - Portal LKA: https://lka.unpam.ac.id/
-- Portal Kemahasiswaan (SISPEMA): diakses melalui domain resmi `unpam.ac.id`
+- Portal Kemahasiswaan (SISPEMA): https://sispema.unpam.ac.id/
+- Direktori Lengkap Web & Portal UNPAM: [direktori-web-unpam.md](./direktori-web-unpam.md)
 
 > **Aturan Data Asli (Zero Halusinasi):**
 > Hanya tautan & akun media sosial yang **terkonfirmasi dari sumber publik** yang dicantumkan. Baris bertanda `Belum terverifikasi` wajib dicek langsung ke Instagram resmi / pengurus / LKA sebelum ditandai **Verified**.
