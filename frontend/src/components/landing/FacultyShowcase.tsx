@@ -12,7 +12,8 @@ interface FacultyItem {
   campuses: Exclude<CampusKey, "all">[];
   image: string;
   badgeClass: string;
-  ringHoverClass: string;
+  lipClass: string;
+  stageClass: string;
 }
 
 const CAMPUSES: {
@@ -65,8 +66,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Manajemen, Akuntansi, Akuntansi Perpajakan",
     campuses: ["Pusat", "Viktor", "Serang"],
     image: "/brand/faculties/feb.webp",
-    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200/70",
-    ringHoverClass: "hover:border-emerald-300/80",
+    badgeClass: "bg-emerald-100/90 text-emerald-800 border-emerald-200/80",
+    lipClass: "border-b-emerald-200 hover:border-emerald-300",
+    stageClass: "from-emerald-50/90 via-emerald-50/40 to-white",
   },
   {
     code: "FT",
@@ -74,8 +76,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Industri, Mesin, Elektro, Teknik Kimia",
     campuses: ["Viktor", "Serang"],
     image: "/brand/faculties/ft.webp",
-    badgeClass: "bg-amber-50 text-amber-800 border-amber-200/70",
-    ringHoverClass: "hover:border-amber-300/80",
+    badgeClass: "bg-amber-100/90 text-amber-800 border-amber-200/80",
+    lipClass: "border-b-amber-200 hover:border-amber-300",
+    stageClass: "from-amber-50/90 via-amber-50/40 to-white",
   },
   {
     code: "FIKOM",
@@ -83,8 +86,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Teknik Informatika, Sistem Informasi",
     campuses: ["Viktor", "Pusat", "Serang"],
     image: "/brand/faculties/fikom.webp",
-    badgeClass: "bg-blue-50 text-[#1E40AF] border-blue-200/70",
-    ringHoverClass: "hover:border-blue-300/80",
+    badgeClass: "bg-blue-100/90 text-[#1E40AF] border-blue-200/80",
+    lipClass: "border-b-blue-300/90 hover:border-blue-300",
+    stageClass: "from-blue-50/95 via-blue-50/45 to-white",
   },
   {
     code: "FKIP",
@@ -92,8 +96,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "PPKn, Pendidikan Ekonomi, PPG",
     campuses: ["Pusat", "Witana Harja", "Serang"],
     image: "/brand/faculties/fkip.webp",
-    badgeClass: "bg-sky-50 text-sky-800 border-sky-200/70",
-    ringHoverClass: "hover:border-sky-300/80",
+    badgeClass: "bg-sky-100/90 text-sky-800 border-sky-200/80",
+    lipClass: "border-b-sky-200 hover:border-sky-300",
+    stageClass: "from-sky-50/90 via-sky-50/40 to-white",
   },
   {
     code: "FH",
@@ -101,8 +106,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Ilmu Hukum (S1)",
     campuses: ["Pusat", "Viktor", "Serang"],
     image: "/brand/faculties/fh.webp",
-    badgeClass: "bg-stone-100 text-stone-800 border-stone-200",
-    ringHoverClass: "hover:border-stone-300",
+    badgeClass: "bg-stone-200/75 text-stone-800 border-stone-300/70",
+    lipClass: "border-b-stone-300/80 hover:border-stone-300",
+    stageClass: "from-stone-100/85 via-stone-50/50 to-white",
   },
   {
     code: "FS",
@@ -110,8 +116,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Sastra Inggris, Sastra Indonesia",
     campuses: ["Pusat", "Viktor"],
     image: "/brand/faculties/fs.webp",
-    badgeClass: "bg-rose-50 text-rose-800 border-rose-200/70",
-    ringHoverClass: "hover:border-rose-300/80",
+    badgeClass: "bg-rose-100/90 text-rose-800 border-rose-200/80",
+    lipClass: "border-b-rose-200 hover:border-rose-300",
+    stageClass: "from-rose-50/90 via-rose-50/40 to-white",
   },
   {
     code: "FAI",
@@ -119,8 +126,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Manajemen Pendidikan Islam, Ekonomi Syariah",
     campuses: ["Witana Harja", "Pusat"],
     image: "/brand/faculties/fai.webp",
-    badgeClass: "bg-teal-50 text-teal-800 border-teal-200/70",
-    ringHoverClass: "hover:border-teal-300/80",
+    badgeClass: "bg-teal-100/90 text-teal-800 border-teal-200/80",
+    lipClass: "border-b-teal-200 hover:border-teal-300",
+    stageClass: "from-teal-50/90 via-teal-50/40 to-white",
   },
   {
     code: "FKD",
@@ -128,8 +136,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Ilmu Komunikasi, Desain Komunikasi Visual",
     campuses: ["Viktor", "Pusat"],
     image: "/brand/faculties/fkd.webp",
-    badgeClass: "bg-violet-50 text-violet-800 border-violet-200/70",
-    ringHoverClass: "hover:border-violet-300/80",
+    badgeClass: "bg-violet-100/90 text-violet-800 border-violet-200/80",
+    lipClass: "border-b-violet-200 hover:border-violet-300",
+    stageClass: "from-violet-50/90 via-violet-50/40 to-white",
   },
   {
     code: "FMIPA",
@@ -137,8 +146,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Matematika, Biologi",
     campuses: ["Viktor", "Serang"],
     image: "/brand/faculties/fmipa.webp",
-    badgeClass: "bg-cyan-50 text-cyan-800 border-cyan-200/70",
-    ringHoverClass: "hover:border-cyan-300/80",
+    badgeClass: "bg-cyan-100/90 text-cyan-800 border-cyan-200/80",
+    lipClass: "border-b-cyan-200 hover:border-cyan-300",
+    stageClass: "from-cyan-50/90 via-cyan-50/40 to-white",
   },
   {
     code: "S2",
@@ -146,8 +156,9 @@ const FACULTIES: FacultyItem[] = [
     majors: "Magister Manajemen, Hukum, TI",
     campuses: ["Pusat", "Viktor"],
     image: "/brand/faculties/pascasarjana.webp",
-    badgeClass: "bg-[#FFB800]/15 text-[#7A5000] border-[#FFB800]/35",
-    ringHoverClass: "hover:border-[#E5A93B]/70",
+    badgeClass: "bg-[#FFB800]/20 text-[#7A5000] border-[#FFB800]/45",
+    lipClass: "border-b-[#E5A93B]/65 hover:border-[#E5A93B]/80",
+    stageClass: "from-amber-50/95 via-amber-50/40 to-white",
   },
 ];
 
@@ -241,8 +252,8 @@ export function FacultyShowcase() {
           {activeCampusMeta.detail}
         </p>
 
-        {/* Distinct 3D Miniature Showcase Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
+        {/* Distinct 3D Tactile Clay Showcase Grid */}
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
           {FACULTIES.map((faculty) => {
             const matchesCampus =
               selectedCampus === "all" || faculty.campuses.includes(selectedCampus);
@@ -250,36 +261,37 @@ export function FacultyShowcase() {
             return (
               <article
                 key={faculty.code}
-                className={`group relative flex flex-col overflow-hidden rounded-[1.75rem] border bg-white p-4 transition-all duration-300 ease-out ${
+                className={`group relative flex flex-col overflow-hidden rounded-[2rem] border border-white/90 border-b-[5px] bg-white p-3.5 transition-all duration-300 ease-out ${
                   matchesCampus
-                    ? `border-slate-200/75 opacity-100 shadow-[0_6px_22px_rgba(10,25,47,0.04)] hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(30,64,175,0.09)] ${faculty.ringHoverClass}`
-                    : "border-slate-200/45 opacity-35 saturate-50"
+                    ? `${faculty.lipClass} opacity-100 shadow-[0_14px_28px_-10px_rgba(10,25,47,0.12),0_4px_10px_-2px_rgba(10,25,47,0.05),inset_0_1px_0_rgba(255,255,255,0.95)] hover:-translate-y-2 odd:hover:-rotate-1 even:hover:rotate-1 hover:shadow-[0_24px_42px_-12px_rgba(30,64,175,0.18),0_8px_16px_-4px_rgba(10,25,47,0.08)]`
+                    : "border-b-slate-200/60 opacity-35 saturate-50"
                 }`}
               >
-                {/* Top Corner Faculty Code Badge */}
-                <div className="flex items-center justify-between">
+                {/* Soft 3D Recessed Pastel Stage for Miniature */}
+                <div
+                  className={`relative flex flex-col items-center rounded-[1.45rem] bg-gradient-to-b px-3 pt-3 pb-2 shadow-[inset_0_2px_10px_rgba(10,25,47,0.04)] ${faculty.stageClass}`}
+                >
                   <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide ${faculty.badgeClass}`}
+                    className={`self-start rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide shadow-2xs ${faculty.badgeClass}`}
                   >
                     {faculty.code}
                   </span>
-                </div>
 
-                {/* Big Centered 3D Miniature Artwork */}
-                <div className="relative mx-auto my-2 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
-                  <img
-                    src={faculty.image}
-                    alt={`Ikon 3D Fakultas ${faculty.name}`}
-                    width={320}
-                    height={320}
-                    loading="lazy"
-                    className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:-translate-y-1 group-hover:scale-105"
-                  />
+                  <div className="relative my-1 flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
+                    <img
+                      src={faculty.image}
+                      alt={`Ikon 3D Fakultas ${faculty.name}`}
+                      width={320}
+                      height={320}
+                      loading="lazy"
+                      className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 ease-out group-hover:-translate-y-1.5 group-hover:scale-110 group-hover:drop-shadow-[0_14px_18px_rgba(10,25,47,0.15)]"
+                    />
+                  </div>
                 </div>
 
                 {/* Clean Typography & Prodi List */}
-                <div className="flex flex-1 flex-col text-center">
-                  <h3 className="font-display text-[15px] font-bold leading-snug tracking-[-0.015em] text-[#0A192F]">
+                <div className="flex flex-1 flex-col px-1.5 pt-3.5 pb-1 text-center">
+                  <h3 className="font-display text-[15px] font-extrabold leading-snug tracking-[-0.015em] text-[#0A192F]">
                     {faculty.name}
                   </h3>
                   <p className="mt-1 flex-1 text-xs leading-relaxed text-slate-500">
@@ -287,14 +299,14 @@ export function FacultyShowcase() {
                   </p>
 
                   {/* Quiet Campus Tags */}
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-1 border-t border-slate-100 pt-3">
+                  <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1 border-t border-slate-100/90 pt-3">
                     {faculty.campuses.map((c) => (
                       <span
                         key={c}
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition-colors ${
                           selectedCampus === c
-                            ? "bg-[#1E40AF] text-white"
-                            : "bg-slate-100/90 text-slate-600"
+                            ? "bg-[#1E40AF] text-white shadow-2xs"
+                            : "bg-[#F5F8FF] text-slate-600"
                         }`}
                       >
                         {c}
@@ -307,8 +319,8 @@ export function FacultyShowcase() {
           })}
         </div>
 
-        {/* Calm Cross-Major Collaboration Spotlight */}
-        <div className="mt-12 rounded-[2rem] border border-slate-200/75 bg-white p-6 shadow-[0_8px_28px_rgba(10,25,47,0.04)] sm:p-8">
+        {/* Calm 3D Elevated Cross-Major Collaboration Spotlight */}
+        <div className="mt-12 rounded-[2.25rem] border border-white/90 border-b-[5px] border-b-blue-200/80 bg-white p-6 shadow-[0_18px_38px_-12px_rgba(10,25,47,0.09),inset_0_1px_0_rgba(255,255,255,0.95)] sm:p-8">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#FFB800]/30 bg-[#FFB800]/12">
