@@ -753,95 +753,291 @@ export default function DiscoverPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {recommendedPods.map((pod) => (
-              <Card key={`pod-${pod.id}`} hoverable padding="md" className="flex flex-col justify-between gap-3">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant="sky" size="sm">
-                      <BookOpen size={11} />
-                      <span>Study Pod</span>
-                    </Badge>
-                    {typeof pod.match_percent === "number" && (
-                      <Badge variant="gold" size="sm">
-                        {pod.match_percent}% Cocok
-                      </Badge>
-                    )}
-                  </div>
-                  <h3 className="text-sm font-extrabold text-[#0A192F] line-clamp-1">{pod.title}</h3>
-                  {pod.description && (
-                    <p className="text-xs text-slate-500 line-clamp-2">{pod.description}</p>
-                  )}
-                  <div className="flex flex-wrap gap-1.5">
-                    {(pod.topics || []).slice(0, 3).map((t) => (
-                      <Badge key={String(t.id)} variant="neutral" size="sm">
-                        {t.name}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+            {recommendedPods.map((pod) => {
+              const members = pod.members || [];
+              const memberCount = pod.member_count ?? members.length ?? 1;
+              const remaining = Math.max(0, pod.max_members - memberCount);
+              const isFull = remaining === 0 || pod.status === "full";
+              const fillPct = Math.min(
+                100,
+                Math.round((memberCount / Math.max(1, pod.max_members)) * 100)
+              );
+              const facCodes = Array.from(
+                new Set(members.map((m) => m.faculty_code).filter(Boolean))
+              ) as string[];
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
-                    <Users size={13} className="text-[#1E40AF]" />
-                    {pod.member_count ?? 1}/{pod.max_members}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={joiningPodId === String(pod.id)}
-                    onClick={() => handleInstantJoinPod(pod)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1E40AF] hover:bg-[#2563EB] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {joiningPodId === String(pod.id) ? (
-                      <Loader2 size={13} className="animate-spin" />
-                    ) : (
-                      <MessageSquare size={13} />
-                    )}
-                    <span>{pod.is_member ? "Buka Chat" : "Gabung Sekarang"}</span>
-                  </button>
-                </div>
-              </Card>
-            ))}
+              return (
+                <div
+                  key={`pod-${pod.id}`}
+                  className="group rounded-2xl bg-gradient-to-br from-[#F5F8FF] via-white to-[#EFF6FF] p-1 border border-blue-200/80 shadow-xs hover:shadow-[0_12px_26px_rgba(10,25,47,0.08)] transition-all hover:-translate-y-0.5 flex flex-col"
+                >
+                  <div className="rounded-[14px] bg-white/95 border border-slate-200/80 p-3.5 flex flex-col justify-between flex-1 gap-3">
+                    <div className="space-y-2.5">
+                      {/* Top Status Pills */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Badge variant="sky" size="sm">
+                            <BookOpen size={10} />
+                            <span>Study Pod</span>
+                          </Badge>
+                          {isFull ? (
+                            <Badge variant="rose" size="sm">Penuh</Badge>
+                          ) : remaining === 1 ? (
+                            <Badge variant="amber" size="sm">Sisa 1 Kursi</Badge>
+                          ) : (
+                            <Badge variant="mint" size="sm">Terbuka</Badge>
+                          )}
+                        </div>
+                        {typeof pod.match_percent === "number" && (
+                          <Badge variant="gold" size="sm">
+                            {pod.match_percent}% Cocok
+                          </Badge>
+                        )}
+                      </div>
 
-            {recommendedProjects.map((proj) => (
-              <Card key={`proj-${proj.id}`} hoverable padding="md" className="flex flex-col justify-between gap-3">
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant="amber" size="sm">
-                      <Briefcase size={11} />
-                      <span>Project Hub</span>
-                    </Badge>
-                    {typeof proj.match_percent === "number" && (
-                      <Badge variant="gold" size="sm">
-                        {proj.match_percent}% Cocok
-                      </Badge>
-                    )}
-                  </div>
-                  <h3 className="text-sm font-extrabold text-[#0A192F] line-clamp-1">{proj.title}</h3>
-                  {proj.description && (
-                    <p className="text-xs text-slate-500 line-clamp-2">{proj.description}</p>
-                  )}
-                  <div className="flex flex-wrap gap-1.5">
-                    {(proj.project_roles || []).slice(0, 3).map((r) => (
-                      <Badge key={String(r.id)} variant="indigo" size="sm">
-                        {r.role_name} {r.filled_count}/{r.quota}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
+                      {/* Title & Description */}
+                      <div>
+                        <h3 className="text-sm sm:text-base font-extrabold text-[#0A192F] group-hover:text-[#1E40AF] transition-colors leading-snug line-clamp-1">
+                          {pod.title}
+                        </h3>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed line-clamp-2">
+                          {pod.description ||
+                            "Ruang belajar aktif untuk bedah materi, latihan soal, dan diskusi bersama."}
+                        </p>
+                      </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500">{proj.campus || "Hybrid"}</span>
-                  <Link
-                    href="/projects"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F5F8FF] hover:bg-blue-100/70 border border-blue-200 text-[#1E40AF] text-xs font-bold transition-colors"
-                  >
-                    <span>Lihat Role</span>
-                    <ArrowRight size={13} />
-                  </Link>
+                      {/* Topics */}
+                      {pod.topics && pod.topics.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {pod.topics.slice(0, 3).map((t) => (
+                            <Badge key={String(t.id)} variant="neutral" size="sm">
+                              {t.name}
+                            </Badge>
+                          ))}
+                          {pod.topics.length > 3 && (
+                            <Badge variant="neutral" size="sm">
+                              +{pod.topics.length - 3}
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Stacked Avatars + Seat Bar + Join Button */}
+                    <div className="pt-2.5 border-t border-slate-100 space-y-2.5">
+                      {(members.length > 0 || facCodes.length > 0) && (
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center -space-x-2">
+                            {members.slice(0, 4).map((m) => (
+                              <StudentAvatar
+                                key={String(m.user_id)}
+                                src={m.avatar_url || m.avatar_path}
+                                name={m.full_name}
+                                seed={m.user_id}
+                                size="xs"
+                                verified={Boolean(m.is_verified)}
+                                className="ring-2 ring-white rounded-full"
+                              />
+                            ))}
+                            {remaining > 0 && (
+                              <span
+                                title={`${remaining} kursi kosong`}
+                                className="w-7 h-7 rounded-full border border-dashed border-[#1E40AF]/50 bg-[#F5F8FF] text-[#1E40AF] flex items-center justify-center text-[10px] font-extrabold ring-2 ring-white"
+                              >
+                                +{remaining}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1 min-w-0">
+                            {facCodes.slice(0, 3).map((fc) => (
+                              <span
+                                key={fc}
+                                className="px-1.5 py-0.5 rounded bg-[#F5F8FF] border border-blue-100 text-[9px] font-extrabold text-[#1E40AF]"
+                              >
+                                {fc}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-slate-500 font-medium inline-flex items-center gap-1 truncate">
+                            <MapPin size={11} className="text-slate-400 shrink-0" />
+                            <span>{pod.campus || "Online"}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-extrabold text-[#1E40AF] shrink-0">
+                            <Users size={11} />
+                            {memberCount}/{pod.max_members}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              isFull
+                                ? "bg-rose-500"
+                                : remaining === 1
+                                ? "bg-[#FFB800]"
+                                : "bg-[#1E40AF]"
+                            }`}
+                            style={{ width: `${Math.max(8, fillPct)}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={joiningPodId === String(pod.id)}
+                        onClick={() => handleInstantJoinPod(pod)}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E40AF] hover:bg-[#2563EB] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {joiningPodId === String(pod.id) ? (
+                          <Loader2 size={13} className="animate-spin" />
+                        ) : (
+                          <MessageSquare size={13} />
+                        )}
+                        <span>{pod.is_member ? "Buka Chat" : "Gabung Sekarang"}</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </Card>
-            ))}
+              );
+            })}
+
+            {recommendedProjects.map((proj) => {
+              const roles = proj.project_roles || [];
+              const openSlotsCount = roles.reduce(
+                (sum, r) => sum + Math.max(0, r.quota - r.filled_count),
+                0
+              );
+              const hasOpenRole = openSlotsCount > 0;
+
+              return (
+                <div
+                  key={`proj-${proj.id}`}
+                  className="group rounded-2xl bg-gradient-to-br from-[#FFFBEB]/85 via-white to-[#F5F8FF] p-1 border border-amber-200/80 shadow-xs hover:shadow-[0_12px_26px_rgba(10,25,47,0.08)] transition-all hover:-translate-y-0.5 flex flex-col"
+                >
+                  <div className="rounded-[14px] bg-white/95 border border-slate-200/80 p-3.5 flex flex-col justify-between flex-1 gap-3">
+                    <div className="space-y-2.5">
+                      {/* Top Status Pills */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Badge variant="amber" size="sm">
+                            <Briefcase size={10} />
+                            <span>Project Hub</span>
+                          </Badge>
+                          {proj.is_member ? (
+                            <Badge variant="mint" size="sm">Member</Badge>
+                          ) : hasOpenRole ? (
+                            <Badge variant="sky" size="sm">
+                              {openSlotsCount} Slot
+                            </Badge>
+                          ) : (
+                            <Badge variant="rose" size="sm">Penuh</Badge>
+                          )}
+                        </div>
+                        {typeof proj.match_percent === "number" && (
+                          <Badge variant="gold" size="sm">
+                            {proj.match_percent}% Cocok
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* Title & Description */}
+                      <div>
+                        <h3 className="text-sm sm:text-base font-extrabold text-[#0A192F] group-hover:text-[#1E40AF] transition-colors leading-snug line-clamp-1">
+                          {proj.title}
+                        </h3>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed line-clamp-2">
+                          {proj.description ||
+                            "Kolaborasi proyek mahasiswa UNPAM lintas fakultas dan program studi."}
+                        </p>
+                      </div>
+
+                      {/* Multi-Role Slot List matching /projects */}
+                      <div className="p-2.5 rounded-xl bg-[#F5F8FF]/85 border border-blue-100/80 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                            Role Tim ({roles.length})
+                          </span>
+                          {hasOpenRole && roles.length > 0 && (
+                            <span className="text-[10px] font-bold text-[#1E40AF]">
+                              Butuh Anggota
+                            </span>
+                          )}
+                        </div>
+                        {roles.length === 0 ? (
+                          <p className="text-[11px] text-slate-500">
+                            Terbuka untuk kontributor lintas jurusan.
+                          </p>
+                        ) : (
+                          <div className="space-y-1.5">
+                            {roles.slice(0, 3).map((r) => {
+                              const filled = r.filled_count >= r.quota;
+                              const pct = Math.min(
+                                100,
+                                Math.round((r.filled_count / Math.max(1, r.quota)) * 100)
+                              );
+                              return (
+                                <div
+                                  key={String(r.id)}
+                                  className={`rounded-lg border px-2.5 py-1.5 ${
+                                    filled
+                                      ? "bg-slate-50 border-slate-200/80 text-slate-400"
+                                      : "bg-white border-blue-100 text-[#0A192F]"
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span
+                                      className={`text-[11px] font-bold truncate ${
+                                        filled ? "line-through" : ""
+                                      }`}
+                                    >
+                                      {r.role_name}
+                                    </span>
+                                    <span
+                                      className={`text-[10px] font-extrabold shrink-0 ${
+                                        filled ? "text-slate-400" : "text-[#1E40AF]"
+                                      }`}
+                                    >
+                                      {r.filled_count}/{r.quota}
+                                    </span>
+                                  </div>
+                                  <div className="h-1 w-full rounded-full bg-slate-100 overflow-hidden mt-1">
+                                    <div
+                                      className={`h-full rounded-full transition-all ${
+                                        filled ? "bg-slate-300" : "bg-[#1E40AF]"
+                                      }`}
+                                      style={{ width: `${Math.max(filled ? 100 : 12, pct)}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-slate-500 inline-flex items-center gap-1">
+                        <MapPin size={11} className="text-slate-400" />
+                        {proj.campus || "Hybrid"}
+                      </span>
+                      <Link
+                        href="/projects"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F5F8FF] hover:bg-blue-100/70 border border-blue-200 text-[#1E40AF] text-xs font-bold transition-colors"
+                      >
+                        <span>Lihat Role</span>
+                        <ArrowRight size={13} />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
