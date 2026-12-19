@@ -215,6 +215,11 @@ export const api = {
 
   getMe: () => request<UserProfile>("/api/auth/me"),
 
+  deleteAccount: () =>
+    request<{ deleted: boolean; id: string }>("/api/auth/me", {
+      method: "DELETE",
+    }),
+
   updateOnboarding: (payload: OnboardingPayload) =>
     request<UserProfile>("/api/profile/onboarding", {
       method: "PUT",

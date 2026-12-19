@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Ban,
@@ -64,7 +65,8 @@ const PROFILE_TABS: {
 ];
 
 export default function ProfilePage() {
-  const { user, refreshUser } = useAuth();
+  const router = useRouter();
+  const { user, refreshUser, logout } = useAuth();
 
   const [sectionTab, setSectionTab] = useState<ProfileSectionTab>("profil");
 
@@ -104,6 +106,30 @@ export default function ProfilePage() {
   // Blocked users state
   const [blockedUsers, setBlockedUsers] = useState<BlockedUserItem[]>([]);
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
+
+  // Permanent account deletion state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleConfirmDeleteAccount = async () => {
+    if (deleteConfirmText.trim().toUpperCase() !== "HAPUS") return;
+    setDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      await api.deleteAccount();
+      logout();
+      router.replace("/");
+    } catch (err) {
+      setDeleteError(
+        err instanceof ApiError
+          ? err.detail
+          : "Gagal menghapus akun. Silakan coba lagi."
+      );
+      setDeletingAccount(false);
+    }
+  };
 
   const loadAuxData = useCallback(async () => {
     try {
@@ -1067,10 +1093,125 @@ export default function ProfilePage() {
                 </div>
                 <PushToggleButton />
               </Card>
+
+              <Card
+                padding="lg"
+                className="space-y-3 md:col-span-2 border-rose-200/80 bg-rose-50/40"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-extrabold text-rose-800">
+                      Hapus Akun Permanen
+                    </h2>
+                    <p className="text-xs text-rose-700/85 mt-0.5 leading-relaxed">
+                      Menghapus profil, topik, jadwal, dan keanggotaan ruangmu secara permanen. Tindakan ini tidak dapat dibatalkan.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteConfirmText("");
+                      setDeleteError(null);
+                      setShowDeleteModal(true);
+                    }}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-rose-600 border border-rose-300 hover:border-rose-600 text-rose-700 hover:text-white text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                  >
+                    <Trash2 size={14} />
+                    <span>Hapus Akun</span>
+                  </button>
+                </div>
+              </Card>
             </div>
           )}
         </div>
       </div>
+
+      {/* Confirmation Popup Modal for Permanent Account Deletion */}
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A192F]/55 backdrop-blur-xs p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+                  <AlertCircle size={20} />
+                </div>
+                <div>
+                  <h3
+                    id="delete-account-title"
+                    className="text-base font-extrabold text-[#0A192F]"
+                  >
+                    Yakin hapus akun permanen?
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Data akunmu akan dihapus dan tidak bisa dikembalikan.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteModal(false)}
+                aria-label="Tutup popup"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#0A192F] cursor-pointer disabled:opacity-50"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="rounded-2xl border border-rose-200/80 bg-rose-50/70 p-3.5 text-xs text-rose-800 leading-relaxed">
+              Ketik <strong className="font-extrabold">HAPUS</strong> di bawah ini untuk
+              mengonfirmasi penghapusan akun <strong className="font-bold">{user?.email}</strong>.
+            </div>
+
+            <input
+              type="text"
+              autoFocus
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="Ketik HAPUS"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F5F8FF]/50 text-base sm:text-sm font-bold text-[#0A192F] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-300 focus:border-rose-400"
+            />
+
+            {deleteError && (
+              <p className="text-xs font-semibold text-rose-700 flex items-center gap-1.5">
+                <AlertCircle size={14} className="shrink-0" />
+                <span>{deleteError}</span>
+              </p>
+            )}
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteModal(false)}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-[#0A192F] cursor-pointer disabled:opacity-50"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={
+                  deletingAccount || deleteConfirmText.trim().toUpperCase() !== "HAPUS"
+                }
+                onClick={handleConfirmDeleteAccount}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed"
+              >
+                {deletingAccount ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Trash2 size={14} />
+                )}
+                <span>Ya, Hapus Permanen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

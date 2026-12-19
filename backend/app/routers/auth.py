@@ -468,6 +468,30 @@ async def get_me(current_user: dict[str, Any] = Depends(get_current_user)) -> di
     return await load_full_user_profile(str(current_user["id"]))
 
 
+@router.delete("/api/auth/me")
+async def delete_me(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+    """Permanently delete the authenticated user account and cascaded personal records."""
+    user_id = str(current_user["id"])
+    if current_user.get("role") == "mitra_admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akun admin tidak dapat dihapus melalui pengaturan mandiri.",
+        )
+
+    deleted = await daeroom.query_one(
+        "DELETE FROM users WHERE id = $1::UUID RETURNING id",
+        [user_id],
+    )
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Akun tidak ditemukan.",
+        )
+
+    invalidate_user_cache(user_id)
+    return {"deleted": True, "id": str(deleted["id"])}
+
+
 @router.put("/api/profile/onboarding")
 async def update_onboarding(
     body: OnboardingUpdateRequest,
