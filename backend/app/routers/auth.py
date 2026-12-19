@@ -11,6 +11,8 @@ from typing import Any
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from pydantic import BaseModel, Field
+
 from app.core.config import settings
 from app.core.security import (
     create_access_token,
@@ -58,6 +60,7 @@ async def load_full_user_profile(user_id: str) -> dict[str, Any]:
             u.id, u.email, u.full_name, u.nim, u.major_id, u.campus, u.class_type,
             u.semester, u.bio, u.avatar_path, u.hobbies, u.active_modes, u.is_verified,
             u.role, u.reliability_score, u.created_at,
+            (u.password_hash IS NOT NULL AND u.password_hash <> '') AS has_password,
             m.degree AS major_degree, m.name AS major_name,
             f.id AS faculty_id, f.code AS faculty_code, f.name AS faculty_name,
             COALESCE(pr_stats.avg_rating, 0.0) AS avg_rating,
@@ -191,6 +194,7 @@ async def load_full_user_profile(user_id: str) -> dict[str, Any]:
         "hobbies": [h for h in (user.get("hobbies") or []) if isinstance(h, str) and h.strip()],
         "active_modes": user.get("active_modes") or ["study"],
         "is_verified": bool(user.get("is_verified", False)),
+        "has_password": bool(user.get("has_password", False)),
         "role": user.get("role", "student"),
         "reliability_score": float(user.get("reliability_score") or 1.0),
         "avg_rating": round(float(user.get("avg_rating") or 0.0), 2),
@@ -466,6 +470,58 @@ async def google_auth(body: GoogleAuthRequest) -> dict[str, Any]:
 async def get_me(current_user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
     """Return full authenticated user profile with major, faculty, topics, slots, and verification."""
     return await load_full_user_profile(str(current_user["id"]))
+
+
+class PasswordUpdateRequest(BaseModel):
+    current_password: str | None = None
+    new_password: str = Field(..., min_length=6, max_length=128)
+
+
+@router.put("/api/auth/password")
+async def update_password(
+    body: PasswordUpdateRequest,
+    current_user: dict[str, Any] = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Set an initial password (for Google-only accounts) or change an existing password."""
+    user_id = str(current_user["id"])
+    row = await daeroom.query_one(
+        "SELECT password_hash FROM users WHERE id = $1::UUID LIMIT 1",
+        [user_id],
+    )
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Akun tidak ditemukan.",
+        )
+
+    existing_hash = row.get("password_hash")
+    if existing_hash:
+        if not body.current_password:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Masukkan kata sandi saat ini terlebih dahulu.",
+            )
+        if not verify_password(body.current_password, existing_hash):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Kata sandi saat ini tidak cocok.",
+            )
+
+    new_hash = hash_password(body.new_password)
+    await daeroom.query_one(
+        "UPDATE users SET password_hash = $2 WHERE id = $1::UUID RETURNING id",
+        [user_id, new_hash],
+    )
+    invalidate_user_cache(user_id)
+    return {
+        "ok": True,
+        "has_password": True,
+        "message": (
+            "Kata sandi berhasil diperbarui."
+            if existing_hash
+            else "Kata sandi berhasil dibuat. Sekarang kamu juga bisa login dengan email & kata sandi."
+        ),
+    }
 
 
 @router.delete("/api/auth/me")

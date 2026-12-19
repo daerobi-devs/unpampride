@@ -215,6 +215,12 @@ export const api = {
 
   getMe: () => request<UserProfile>("/api/auth/me"),
 
+  updatePassword: (payload: { current_password?: string; new_password: string }) =>
+    request<{ ok: boolean; has_password: boolean; message: string }>("/api/auth/password", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
   deleteAccount: () =>
     request<{ deleted: boolean; id: string }>("/api/auth/me", {
       method: "DELETE",

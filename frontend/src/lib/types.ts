@@ -109,6 +109,7 @@ export interface UserProfile {
   hobbies?: string[];
   active_modes: string[];
   is_verified: boolean;
+  has_password?: boolean;
   role: UserRole;
   reliability_score?: number;
   avg_rating?: number;
