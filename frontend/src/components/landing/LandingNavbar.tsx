@@ -79,7 +79,7 @@ export function LandingNavbar() {
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1E40AF] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#1E40AF]/20 transition-all duration-150 hover:bg-[#2563EB] hover:-translate-y-0.5 active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#0A192F] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#0A192F]/18 transition-all duration-150 hover:bg-[#1E40AF] hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <span>Gabung Gratis</span>
                 <ArrowRight className="h-4 w-4" />
