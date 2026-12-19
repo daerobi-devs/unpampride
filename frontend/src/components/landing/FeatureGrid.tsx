@@ -1,141 +1,198 @@
 import React from "react";
-import {
-  Check,
-  Layers,
-  MessageSquare,
-  SlidersHorizontal,
-  Users,
-} from "lucide-react";
+import { Compass, Layers, MessageSquare, Users } from "lucide-react";
 
-const FEATURES = [
+type PinTone = "navy" | "blue" | "gold";
+
+function PushPin({ tone }: { tone: PinTone }) {
+  const palette = {
+    navy: { top: "#1E293B", body: "#0A192F", rim: "#334155" },
+    blue: { top: "#3B82F6", body: "#1E40AF", rim: "#60A5FA" },
+    gold: { top: "#FCD34D", body: "#E5A93B", rim: "#FEF08A" },
+  }[tone];
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -top-5 left-1/2 z-20 -translate-x-1/2 drop-shadow-md"
+    >
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        {/* Soft cast shadow onto note */}
+        <ellipse cx="22" cy="31" rx="8" ry="3.2" fill="#0A192F" fillOpacity="0.18" />
+        {/* Pin body */}
+        <circle cx="20" cy="19" r="11.5" fill={palette.body} />
+        {/* Pin specular highlight */}
+        <ellipse cx="17" cy="15.5" rx="6.5" ry="4.5" fill={palette.top} fillOpacity="0.65" />
+        {/* Top cap knob */}
+        <circle cx="19" cy="13.5" r="7.5" fill={palette.top} />
+        <ellipse cx="16.8" cy="11.3" rx="3.2" ry="1.8" fill={palette.rim} fillOpacity="0.7" />
+      </svg>
+    </div>
+  );
+}
+
+const NOTE_CARDS = [
   {
-    id: "matchmaking",
-    title: "Smart Matchmaking",
-    tag: "Weighted Scoring & Cosine Similarity",
+    step: "01",
+    title: "Cari teman yang nyambung.",
     description:
-      "Algoritma pencocokan 4 dimensi menghitung kecocokan topik & skill (40%), irisan jadwal Reg A/B/C (25%), lokasi kampus & mode (20%), serta skor kepercayaan peer-review (15%).",
-    highlights: [
-      "Mendukung Peer Parity & Complementary Skill",
-      "Transparansi alasan cocok di setiap kartu",
-      "Anti-Zero Match dengan fallback lintas jurusan",
-    ],
-    icon: SlidersHorizontal,
-    iconBoxClass: "bg-sky-50 text-sky-700 border-sky-100",
-    tagClass: "bg-sky-50/80 text-sky-800 border-sky-200/70",
+      "Ceritain minat belajar & waktu luangmu. Langsung ketemu mahasiswa yang satu frekuensi.",
+    icon: Compass,
+    frameClass: "bg-[#1E40AF]",
+    iconClass: "bg-blue-50 text-[#1E40AF]",
+    tiltClass: "md:-rotate-2 md:translate-y-0",
+    pinTone: "navy" as PinTone,
   },
   {
-    id: "study-pods",
-    title: "Study Pods Instant Join",
-    tag: "Kelompok Belajar 2-5 Orang",
+    step: "02",
+    title: "Gabung circle belajar.",
     description:
-      "Buat ruang belajar terbuka atau langsung klik gabung tanpa menunggu persetujuan berbelit. Ideal untuk bedah materi UTS/UAS, latihan soal, hingga diskusi jurnal bersama.",
-    highlights: [
-      "Gabung instan selama kuota 2-5 orang tersedia",
-      "Filter mudah berdasarkan fakultas & kampus",
-      "Otomatis masuk ruang diskusi terstruktur",
-    ],
+      "Masuk kelompok belajar yang lagi aktif atau bikin sendiri buat barengan bahas tugas & ujian.",
     icon: Users,
-    iconBoxClass: "bg-emerald-50 text-emerald-700 border-emerald-100",
-    tagClass: "bg-emerald-50/80 text-emerald-800 border-emerald-200/70",
+    frameClass: "bg-[#0A192F]",
+    iconClass: "bg-slate-100 text-[#0A192F]",
+    tiltClass: "md:rotate-2 md:translate-y-6",
+    pinTone: "blue" as PinTone,
   },
   {
-    id: "project-hub",
-    title: "Project & Lomba Hub Multi-Role",
-    tag: "Kolaborasi Tim Lintas Fakultas",
+    step: "03",
+    title: "Bentuk tim proyek.",
     description:
-      "Bentuk tim PKM, lomba nasional, KP, atau proyek aplikasi dengan daftar kebutuhan peran spesifik—seperti UI/UX (DKV), Backend (TI), dan Bisnis (Manajemen).",
-    highlights: [
-      "Banyak role & kuota spesifik dalam 1 proyek",
-      "Alur Request to Join yang dikurasi ketua tim",
-      "Menjembatani talenta dari 10 fakultas UNPAM",
-    ],
+      "Lagi butuh partner lomba, PKM, atau KP? Buka peran yang dicari dan kumpulin tim lintas jurusan.",
     icon: Layers,
-    iconBoxClass: "bg-amber-50 text-amber-700 border-amber-100",
-    tagClass: "bg-amber-50/80 text-amber-800 border-amber-200/80",
+    frameClass: "bg-[#0A192F]",
+    iconClass: "bg-amber-50 text-[#B45309]",
+    tiltClass: "md:-rotate-1 md:translate-y-2",
+    pinTone: "gold" as PinTone,
   },
   {
-    id: "realtime-chat",
-    title: "Chat Real-Time + Kirim Gambar Aman",
-    tag: "Privasi Terjaga Tanpa Nomor WA",
+    step: "04",
+    title: "Ngobrol aman tanpa nomor WA.",
     description:
-      "Diskusi langsung di ruang chat built-in dengan dukungan kirim foto catatan, soal, atau wireframe hingga 5 MB tanpa harus membagikan nomor HP/WhatsApp pribadi.",
-    highlights: [
-      "Agenda & icebreaker 45 menit otomatis anti-ghosting",
-      "Penjadwalan Google Meet & titik temu kampus",
-      "Dilengkapi fitur Report & Block sejak hari pertama",
-    ],
+      "Chat, kirim foto catatan, dan bagiin file langsung di dalam aplikasi tanpa sebar kontak pribadi.",
     icon: MessageSquare,
-    iconBoxClass: "bg-indigo-50 text-indigo-700 border-indigo-100",
-    tagClass: "bg-indigo-50/80 text-indigo-800 border-indigo-200/70",
+    frameClass: "bg-[#1E40AF]",
+    iconClass: "bg-blue-50 text-[#1E40AF]",
+    tiltClass: "md:rotate-2 md:translate-y-8",
+    pinTone: "navy" as PinTone,
   },
 ];
 
 export function FeatureGrid() {
   return (
-    <section id="fitur" className="relative bg-[#F5F8FF] py-16 sm:py-22 lg:py-26">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
+    <section
+      id="fitur"
+      className="relative overflow-hidden bg-[#F5F8FF] py-16 sm:py-22 lg:py-28"
+    >
+      {/* Subtle horizontal notebook lines */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-60"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(to bottom, transparent 0px, transparent 51px, rgba(148, 163, 184, 0.18) 52px)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        {/* Clean Editorial Heading */}
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center rounded-full border border-blue-200/80 bg-white px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#1E40AF]">
-            Fitur Inti Platform
-          </span>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl">
-            Dirancang untuk Kolaborasi Akademik yang Benar-Benar Berjalan
+          <h2 className="text-3xl font-extrabold tracking-tight text-[#0A192F] sm:text-4xl lg:text-[2.75rem]">
+            Bisa ngapain aja di sini?
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600">
-            Bukan pencarian acak di grup chat yang cepat tenggelam. Setiap fitur dibangun
-            untuk memastikan kecocokan yang terukur, diskusi terarah, dan privasi mahasiswa
-            tetap terlindungi.
+          <p className="mt-2 text-2xl font-bold italic tracking-tight text-[#1E40AF] sm:text-3xl">
+            Simpel, santai, langsung kepake.
           </p>
         </div>
 
-        {/* 4 Clean Feature Cards */}
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
-          {FEATURES.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <article
-                key={feature.id}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/85 bg-white p-7 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-lg hover:shadow-slate-900/5"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-2xl border ${feature.iconBoxClass}`}
-                    >
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <span
-                      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-bold ${feature.tagClass}`}
-                    >
-                      {feature.tag}
-                    </span>
-                  </div>
+        {/* Pinned Sticky-Note 2x2 Board with Dashed Connector Line */}
+        <div className="relative mt-14 sm:mt-16">
+          {/* Hand-drawn dashed connector path (desktop only) */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full md:block"
+            viewBox="0 0 1000 680"
+            fill="none"
+            preserveAspectRatio="none"
+          >
+            {/* 01 -> 02 */}
+            <path
+              d="M 410 155 Q 495 145 585 170"
+              stroke="#0A192F"
+              strokeWidth="3"
+              strokeDasharray="10 10"
+              strokeLinecap="round"
+              strokeOpacity="0.45"
+            />
+            {/* 02 -> 03 */}
+            <path
+              d="M 620 290 C 510 355 430 355 340 420"
+              stroke="#0A192F"
+              strokeWidth="3"
+              strokeDasharray="10 10"
+              strokeLinecap="round"
+              strokeOpacity="0.45"
+            />
+            {/* 03 -> 04 */}
+            <path
+              d="M 415 540 Q 505 555 590 545"
+              stroke="#0A192F"
+              strokeWidth="3"
+              strokeDasharray="10 10"
+              strokeLinecap="round"
+              strokeOpacity="0.45"
+            />
+          </svg>
 
-                  <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#0A192F]">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                    {feature.description}
-                  </p>
-                </div>
+          <div className="relative z-10 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-x-16 md:gap-y-14 lg:gap-x-24">
+            {NOTE_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <article
+                  key={card.step}
+                  className={`group relative mx-auto w-full max-w-[360px] rounded-[2rem] p-3.5 shadow-xl shadow-[#0A192F]/12 transition-all duration-300 ease-out hover:z-20 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-2xl hover:shadow-[#0A192F]/16 sm:p-4 ${card.frameClass} ${card.tiltClass}`}
+                >
+                  <PushPin tone={card.pinTone} />
 
-                <ul className="mt-6 space-y-2.5 border-t border-slate-100 pt-5">
-                  {feature.highlights.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-sm font-medium text-[#0A192F]"
-                    >
-                      <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-[#F5F8FF] text-[#1E40AF]">
-                        <Check className="h-3 w-3 stroke-[2.75]" />
+                  {/* Inner White Paper Card */}
+                  <div className="flex min-h-[210px] flex-col justify-between rounded-[1.35rem] bg-white p-6 pt-8 sm:min-h-[224px] sm:p-7 sm:pt-9">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-serif text-3xl italic leading-none text-[#0A192F]/80">
+                        {card.step}
                       </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            );
-          })}
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-2xl ${card.iconClass}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                    </div>
+
+                    <div className="mt-5">
+                      <h3 className="text-xl font-extrabold tracking-tight text-[#0A192F]">
+                        {card.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        {card.description}
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Subtle Bottom Seal Note */}
+          <div className="mt-14 flex flex-col items-center justify-center gap-2 text-center md:mt-16">
+            <img
+              src="/brand/unpam-pride-shield.png"
+              alt="Logo UNPAM PRIDE"
+              width={40}
+              height={40}
+              className="h-10 w-10 object-contain drop-shadow-sm"
+            />
+            <p className="text-sm font-semibold text-[#0A192F]">
+              Satu tempat buat <span className="text-[#1E40AF]">kenalan &amp; kolaborasi</span> tanpa ribet.
+            </p>
+          </div>
         </div>
       </div>
     </section>
