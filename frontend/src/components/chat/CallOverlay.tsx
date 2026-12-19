@@ -261,8 +261,8 @@ export function CallOverlay({ session, onClose }: CallOverlayProps) {
         <AudioSink key={track.sid || Math.random().toString()} track={track} />
       ))}
 
-      {/* Top Bar */}
-      <header className="flex items-center justify-between border-b border-white/10 bg-[#0A192F]/90 px-4 py-3 sm:px-6">
+      {/* Top Bar (respects iOS PWA notch / Dynamic Island safe area) */}
+      <header className="flex items-center justify-between border-b border-white/10 bg-[#0A192F]/90 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
         <div className="min-w-0">
           <h2 className="truncate text-sm font-extrabold sm:text-base">{session.roomTitle}</h2>
           <div className="mt-0.5 flex items-center gap-2 text-xs text-blue-200/80">

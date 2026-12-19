@@ -16,11 +16,28 @@ export function ServiceWorkerRegister() {
       return;
     }
 
+    let registration: ServiceWorkerRegistration | null = null;
+
     navigator.serviceWorker
-      .register("/sw.js", { scope: "/" })
+      .register("/sw.js", { scope: "/", updateViaCache: "none" })
+      .then((reg) => {
+        registration = reg;
+        reg.update().catch(() => {});
+      })
       .catch(() => {
         // Non-blocking: app continues normally if SW registration is unavailable
       });
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible" && registration) {
+        registration.update().catch(() => {});
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, []);
 
   return null;

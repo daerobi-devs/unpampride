@@ -1,8 +1,8 @@
 // Lightweight UNPAM PRIDE Service Worker
-// Caches only same-origin static assets and handles Web Push notifications.
+// Uses Stale-While-Revalidate for same-origin static assets and handles Web Push notifications.
 // Never caches API responses, WebSocket connections, or authenticated user data.
 
-const CACHE_NAME = "unpampride-static-v4";
+const CACHE_NAME = "unpampride-static-v5";
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -50,16 +50,22 @@ self.addEventListener("fetch", (event) => {
 
   if (!isStaticAsset) return;
 
+  // Stale-While-Revalidate: serve cached instantly while refreshing in background
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (!res || res.status !== 200 || res.type !== "basic") return res;
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        return res;
-      });
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(req).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200 && res.type === "basic") {
+              cache.put(req, res.clone());
+            }
+            return res;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
+      })
+    )
   );
 });
 
@@ -87,19 +93,29 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "/messages";
+  const rawUrl = (event.notification.data && event.notification.data.url) || "/messages";
+  const fullTargetUrl = new URL(rawUrl, self.location.origin).href;
 
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ("focus" in client) {
-          client.navigate(targetUrl).catch(() => {});
-          return client.focus();
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then(async (clientList) => {
+        for (const client of clientList) {
+          if (client.url.startsWith(self.location.origin) && "focus" in client) {
+            await client.focus();
+            if ("navigate" in client && client.url !== fullTargetUrl) {
+              try {
+                await client.navigate(fullTargetUrl);
+              } catch {
+                // Ignore if client navigation is restricted by browser
+              }
+            }
+            return;
+          }
         }
-      }
-      if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
-      }
-    })
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(fullTargetUrl);
+        }
+      })
   );
 });

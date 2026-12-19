@@ -22,6 +22,8 @@ interface PushToggleButtonProps {
 
 export function PushToggleButton({ compact = false }: PushToggleButtonProps) {
   const [supported, setSupported] = useState(false);
+  const [checkedSupport, setCheckedSupport] = useState(false);
+  const [isIosBrowser, setIsIosBrowser] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,6 +36,11 @@ export function PushToggleButton({ compact = false }: PushToggleButtonProps) {
       "PushManager" in window &&
       "Notification" in window;
     setSupported(ok);
+    if (typeof window !== "undefined") {
+      const ua = window.navigator.userAgent.toLowerCase();
+      setIsIosBrowser(/iphone|ipad|ipod/.test(ua));
+    }
+    setCheckedSupport(true);
     if (!ok) return;
 
     api
@@ -43,11 +50,35 @@ export function PushToggleButton({ compact = false }: PushToggleButtonProps) {
 
     navigator.serviceWorker.ready
       .then((reg) => reg.pushManager.getSubscription())
-      .then((sub) => setSubscribed(Boolean(sub)))
+      .then((sub) => {
+        setSubscribed(Boolean(sub));
+        if (sub) {
+          const json = sub.toJSON();
+          if (json.endpoint && json.keys?.p256dh && json.keys?.auth) {
+            api
+              .subscribePush({
+                endpoint: json.endpoint,
+                keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
+              })
+              .catch(() => {});
+          }
+        }
+      })
       .catch(() => {});
   }, []);
 
-  if (!supported || !enabled) return null;
+  if (!checkedSupport) return null;
+  if (!supported) {
+    if (compact) return null;
+    return (
+      <div className="rounded-xl border border-blue-100 bg-[#F5F8FF] p-3 text-xs text-slate-600 leading-relaxed">
+        {isIosBrowser
+          ? "Di iPhone/iPad, ketuk ikon Share lalu pilih Tambah ke Layar Utama (Add to Home Screen) terlebih dahulu untuk mengaktifkan Notifikasi Push."
+          : "Browser atau perangkat ini belum mendukung Notifikasi Push Web."}
+      </div>
+    );
+  }
+  if (!enabled) return null;
 
   const handleToggle = async () => {
     setBusy(true);
@@ -95,8 +126,13 @@ export function PushToggleButton({ compact = false }: PushToggleButtonProps) {
       });
       setSubscribed(true);
       setMessage("Notifikasi aktif di perangkat ini.");
-    } catch {
-      setMessage("Gagal mengubah pengaturan notifikasi.");
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : "";
+      setMessage(
+        detail
+          ? `Gagal mengubah pengaturan notifikasi (${detail}).`
+          : "Gagal mengubah pengaturan notifikasi."
+      );
     } finally {
       setBusy(false);
     }
