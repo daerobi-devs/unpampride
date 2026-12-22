@@ -28,6 +28,7 @@ import {
   MoreVertical,
   Paperclip,
   Phone,
+  Pin,
   RotateCcw,
   Search,
   Send,
@@ -250,6 +251,41 @@ export function ChatWindow({
   // WebSocket live connection & typing state
   const [wsStatus, setWsStatus] = useState<"connecting" | "connected" | "reconnecting">("connecting");
   const [onlineCount, setOnlineCount] = useState<number>(1);
+
+  // Pinned message bar (persisted per room locally)
+  const [pinnedMsg, setPinnedMsg] = useState<{
+    id: string;
+    author: string;
+    text: string;
+  } | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(`unpampride_pin_${room.id}`);
+      setPinnedMsg(raw ? JSON.parse(raw) : null);
+    } catch {
+      setPinnedMsg(null);
+    }
+  }, [room.id]);
+
+  const handleTogglePin = (id: string, author: string, text: string) => {
+    if (pinnedMsg && pinnedMsg.id === id) {
+      setPinnedMsg(null);
+      try {
+        window.localStorage.removeItem(`unpampride_pin_${room.id}`);
+      } catch {
+        // ignore
+      }
+      return;
+    }
+    const next = { id, author, text: text.slice(0, 140) };
+    setPinnedMsg(next);
+    try {
+      window.localStorage.setItem(`unpampride_pin_${room.id}`, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
 
   // LiveKit Voice & Video Call state
   const [activeCall, setActiveCall] = useState<CallSessionInfo | null>(null);
@@ -1331,6 +1367,33 @@ export function ChatWindow({
         </div>
       )}
 
+      {/* Pinned Important Message Banner */}
+      {pinnedMsg && (
+        <div className="shrink-0 flex items-center justify-between gap-2 border-b border-blue-100 bg-[#F5F8FF] px-3 sm:px-4 lg:px-5 py-2">
+          <button
+            type="button"
+            onClick={() => jumpToMessage(pinnedMsg.id)}
+            className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
+          >
+            <Pin size={13} className="shrink-0 text-[#1E40AF]" />
+            <div className="min-w-0">
+              <p className="text-[10px] font-extrabold text-[#1E40AF]">
+                Pesan Disematkan · {pinnedMsg.author}
+              </p>
+              <p className="truncate text-xs text-slate-700">{pinnedMsg.text}</p>
+            </div>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTogglePin(pinnedMsg.id, pinnedMsg.author, pinnedMsg.text)}
+            aria-label="Lepas sematan pesan"
+            className="rounded-lg p-1 text-slate-400 hover:bg-blue-100/70 hover:text-[#0A192F] cursor-pointer shrink-0"
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
+
       {/* Floating Auto-Dismiss Toast (Zero Layout Shift) */}
       {feedbackBanner && (
         <div className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-full bg-[#0A192F]/90 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 whitespace-nowrap">
@@ -1748,6 +1811,29 @@ export function ChatWindow({
                           className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-[#1E40AF] hover:border-blue-200 cursor-pointer"
                         >
                           <CornerUpLeft size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          title={
+                            pinnedMsg?.id === String(msg.id)
+                              ? "Lepas sematan"
+                              : "Sematkan pesan"
+                          }
+                          onClick={() => {
+                            handleTogglePin(
+                              String(msg.id),
+                              isMine ? "Kamu" : msg.sender_name || "Mahasiswa",
+                              parsed.body || (resolvedImage ? "[Lampiran gambar]" : "[Lampiran]")
+                            );
+                            setActiveMsgId(null);
+                          }}
+                          className={`p-1.5 rounded-lg border cursor-pointer ${
+                            pinnedMsg?.id === String(msg.id)
+                              ? "bg-[#1E40AF] border-[#1E40AF] text-white"
+                              : "bg-white border-slate-200 text-slate-500 hover:text-[#1E40AF] hover:border-blue-200"
+                          }`}
+                        >
+                          <Pin size={12} />
                         </button>
                         {parsed.body && (
                           <button

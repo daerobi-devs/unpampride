@@ -438,6 +438,105 @@ export const api = {
       method: "POST",
     }),
 
+  // 24-Hour Status Notes (Messages)
+  getNotes: () =>
+    request<{
+      notes: {
+        id: string;
+        user_id: string;
+        content: string;
+        created_at: string;
+        expires_at: string;
+        full_name: string;
+        avatar_path?: string | null;
+        campus?: string | null;
+        is_verified?: boolean;
+        faculty_code?: string | null;
+        major_name?: string | null;
+      }[];
+    }>("/api/notes"),
+
+  upsertMyNote: (content: string) =>
+    request<{ note: { id: string; content: string; expires_at: string } }>("/api/notes/me", {
+      method: "PUT",
+      body: JSON.stringify({ content }),
+    }),
+
+  deleteMyNote: () =>
+    request<{ deleted: boolean }>("/api/notes/me", {
+      method: "DELETE",
+    }),
+
+  replyToNote: (targetUserId: string, message: string) =>
+    request<{ room_id: string }>(`/api/notes/${targetUserId}/reply`, {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }),
+
+  // Karier & Jasa Mahasiswa
+  getCareerListings: (filters?: {
+    kind?: "service" | "opportunity";
+    category?: string;
+    campus?: string;
+    search?: string;
+    mine?: boolean;
+  }) =>
+    request<{
+      listings: {
+        id: string;
+        user_id: string;
+        kind: "service" | "opportunity";
+        title: string;
+        category: string;
+        description: string;
+        price_label: string;
+        company_or_org: string;
+        campus: string;
+        external_url: string;
+        status: "open" | "closed";
+        created_at: string;
+        owner_name: string;
+        owner_avatar?: string | null;
+        owner_verified?: boolean;
+        owner_faculty_code?: string | null;
+        owner_major_name?: string | null;
+      }[];
+    }>(`/api/career/listings${buildQuery(filters)}`),
+
+  createCareerListing: (payload: {
+    kind: "service" | "opportunity";
+    title: string;
+    category: string;
+    description: string;
+    price_label?: string;
+    company_or_org?: string;
+    campus: string;
+    external_url?: string;
+  }) =>
+    request<{ listing: { id: string } }>("/api/career/listings", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateCareerListingStatus: (listingId: string, status: "open" | "closed") =>
+    request<{ listing: { id: string; status: "open" | "closed" } }>(
+      `/api/career/listings/${listingId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }
+    ),
+
+  deleteCareerListing: (listingId: string) =>
+    request<{ deleted: boolean; id: string }>(`/api/career/listings/${listingId}`, {
+      method: "DELETE",
+    }),
+
+  contactCareerOwner: (listingId: string) =>
+    request<{ room_id: string }>(`/api/career/listings/${listingId}/contact`, {
+      method: "POST",
+    }),
+
   // Sessions & Peer Review
   getSessions: () =>
     request<{ sessions?: StudySessionItem[]; upcoming?: StudySessionItem[]; past?: StudySessionItem[] } | StudySessionItem[]>(

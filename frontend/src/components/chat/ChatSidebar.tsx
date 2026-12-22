@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/Badge";
 import { PushToggleButton } from "@/components/pwa/PushToggleButton";
 import { StudentAvatar } from "@/components/ui/StudentAvatar";
+import { ChatNotesStrip } from "./ChatNotesStrip";
 import { useAuth } from "@/lib/auth-context";
 import type { RoomItem } from "@/lib/types";
 
@@ -304,6 +305,9 @@ export function ChatSidebar({
           })}
         </div>
       </div>
+
+      {/* Instagram DM-style 24-hour Status Notes Strip */}
+      <ChatNotesStrip />
 
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
         {loading ? (
