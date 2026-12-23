@@ -433,6 +433,14 @@ export const api = {
       body: JSON.stringify({ call_type: callType, notify }),
     }),
 
+  getCallStatus: (roomId: number | string) =>
+    request<{
+      active: boolean;
+      call_type?: "audio" | "video";
+      participant_count: number;
+      caller?: { id: string; full_name: string; avatar_path?: string };
+    }>(`/api/rooms/${roomId}/call/status`),
+
   endRoomCall: (roomId: number | string) =>
     request<{ ok: boolean }>(`/api/rooms/${roomId}/call/end`, {
       method: "POST",

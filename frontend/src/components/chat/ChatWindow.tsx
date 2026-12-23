@@ -292,8 +292,31 @@ export function ChatWindow({
   const [incomingCall, setIncomingCall] = useState<{
     callType: "audio" | "video";
     callerName: string;
+    participantCount?: number;
   } | null>(null);
   const [startingCall, setStartingCall] = useState(false);
+
+  // Sync active ongoing call status when opening/switching rooms (fixes late joiners)
+  useEffect(() => {
+    let cancelled = false;
+    setIncomingCall(null);
+    api
+      .getCallStatus(room.id)
+      .then((res) => {
+        if (cancelled) return;
+        if (res.active && res.caller) {
+          setIncomingCall({
+            callType: res.call_type === "video" ? "video" : "audio",
+            callerName: String(res.caller.full_name || "Anggota grup"),
+            participantCount: res.participant_count || 1,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [room.id]);
 
   const handleStartOrJoinCall = useCallback(
     async (callType: "audio" | "video", notify = true) => {
@@ -579,12 +602,16 @@ export function ChatWindow({
             setMessages((prev) => prev.filter((m) => String(m.id) !== deletedId));
             setActiveMsgId((prev) => (prev === deletedId ? null : prev));
             onRoomUpdated?.();
-          } else if (payload?.event === "call_started" && payload.caller) {
+          } else if (
+            (payload?.event === "call_started" || payload?.event === "call_updated") &&
+            payload.caller
+          ) {
             const callerId = String(payload.caller.id || "");
-            if (callerId && callerId !== String(user?.id)) {
+            if (payload.event === "call_updated" || (callerId && callerId !== String(user?.id))) {
               setIncomingCall({
                 callType: payload.call_type === "video" ? "video" : "audio",
                 callerName: String(payload.caller.full_name || "Seseorang"),
+                participantCount: Number(payload.participant_count || 1),
               });
             }
           } else if (payload?.event === "call_ended") {
@@ -2564,7 +2591,8 @@ export function ChatWindow({
             <div className="min-w-0">
               <p className="truncate text-xs font-extrabold">{incomingCall.callerName}</p>
               <p className="text-[11px] text-emerald-300">
-                Memulai {incomingCall.callType === "video" ? "Video Call" : "Voice Call"}
+                {incomingCall.callType === "video" ? "Video Call" : "Voice Call"} sedang berlangsung
+                {incomingCall.participantCount ? ` (${incomingCall.participantCount} di dalam)` : ""}
               </p>
             </div>
           </div>
