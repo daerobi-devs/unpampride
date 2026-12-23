@@ -39,8 +39,8 @@ async def _find_or_create_direct_room(user_a: str, user_b: str, title_hint: str)
 
     created = await daeroom.query_one(
         """
-        INSERT INTO rooms (type, title, description, campus, max_members, created_by, status)
-        VALUES ('direct', $1, '', 'Online', 2, $2::UUID, 'open')
+        INSERT INTO rooms (type, title, description, campus, max_members, join_policy, created_by, status)
+        VALUES ('direct', $1, '', 'Online', 2, 'approval', $2::UUID, 'open')
         RETURNING id
         """,
         [title_hint[:100], user_a],
@@ -48,8 +48,8 @@ async def _find_or_create_direct_room(user_a: str, user_b: str, title_hint: str)
     room_id = str(created["id"])
     await daeroom.query_db(
         """
-        INSERT INTO room_members (room_id, user_id, role)
-        VALUES ($1::UUID, $2::UUID, 'member'), ($1::UUID, $3::UUID, 'member')
+        INSERT INTO room_members (room_id, user_id, role_label, member_role)
+        VALUES ($1::UUID, $2::UUID, 'Partner', 'owner'), ($1::UUID, $3::UUID, 'Partner', 'member')
         ON CONFLICT (room_id, user_id) DO NOTHING
         """,
         [room_id, user_a, user_b],
